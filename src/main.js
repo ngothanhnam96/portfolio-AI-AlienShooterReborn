@@ -10,6 +10,9 @@ import { WEAPONS } from "./core/weapons.js";
 import { ALIENS } from "./core/aliens.js";
 import { buy, createLoadout, offers, restoreLoadout } from "./core/armory.js";
 import { createInput } from "./ui/input.js";
+import { icon } from "./ui/icons.js";
+import { createPost } from "./ui/fx/post.js";
+import { enhance } from "./ui/fx/ui.js";
 import { createRenderer, Particles } from "./ui/render.js";
 import { isMusicOn, isMuted, playMusic, setMusic, setMuted, sfx } from "./ui/audio.js";
 import { load, save } from "./ui/storage.js";
@@ -34,6 +37,10 @@ let time = 0;
 const particles = new Particles();
 const flashes = [];
 const renderer = createRenderer(els.canvas);
+// Bloom on muzzle flashes, acid and alarm lights; light spill; a grade per deck of the station.
+const HAZE = { cargo: "rgba(255,170,60,.07)", lab: "rgba(90,230,255,.12)", reactor: "rgba(255,80,40,.18)", hydro: "rgba(120,255,140,.14)", hive: "rgba(200,60,255,.18)" };
+const TINT = { cargo: "rgba(255,160,60,.04)", lab: "rgba(80,200,255,.05)", reactor: "rgba(255,70,40,.05)", hydro: "rgba(90,255,130,.04)", hive: "rgba(170,60,255,.06)" };
+const post = createPost(els.canvas, { bloom: 0.75, blur: 9, scale: 0.25, threshold: 3.4, exposure: 0.6, vignette: 0.7, spill: 0.35 });
 const sounds = new Map(); // throttle: name → last time
 
 setMuted(load("muted", false));
@@ -104,17 +111,20 @@ function handleEvents(events) {
         renderer.scorch(e.x, e.y, e.radius * 0.7);
         if (e.kind === "acid") renderer.splat(e.x, e.y, "#c6e04a", e.radius * 0.5);
         renderer.shake(e.radius > 70 ? 0.3 : 0.18);
+        if (e.radius > 70) post.flash("#ffb347", 160, 0.2);
         break;
       case "hurt":
         if (throttled("hurt", 0.12)) sfx.hurt();
         particles.burst(e.x, e.y, "#ff4d5e", 5, 70, { life: 0.3 });
         renderer.shake(0.1);
+        post.flash("#ff2d4a", 150, 0.28);
         break;
       case "player-death":
         sfx.playerDeath();
         renderer.splat(e.x, e.y, "#8a1c24", 14);
         particles.burst(e.x, e.y, "#ff4d5e", 24, 140, { life: 0.8 });
         renderer.shake(0.4);
+        post.flash("#ff2d4a", 420, 0.55);
         break;
       case "dash":
         sfx.dash();
@@ -141,11 +151,11 @@ function handleEvents(events) {
         renderer.splat(e.x, e.y, GORE.nest, 26);
         renderer.shake(0.35);
         particles.add({ shape: "text", text: `TỔ ĐÃ DIỆT +${e.credits}¢`, x: e.x, y: e.y - 20, vy: -14, color: "#59f08a", life: 1.4 });
-        toast(e.left ? `Còn ${e.left} tổ` : "Đã diệt hết tổ!");
+        toast(e.left ? `Còn ${e.left} tổ` : "Đã diệt hết tổ");
         break;
       case "exit-open":
         sfx.exitOpen();
-        toast(game.mission.id === "hive" ? "Nữ Hoàng đã chết! Đến cửa thoát hiểm" : "Cửa thoát hiểm đã mở! Đến điểm sơ tán ▶");
+        toast(game.mission.id === "hive" ? "Nữ Hoàng đã chết · đến cửa thoát hiểm" : "Cửa thoát hiểm đã mở · đến điểm sơ tán");
         break;
       case "brute-roar":
         sfx.roar();
@@ -172,6 +182,7 @@ function handleEvents(events) {
       case "queen-death":
         sfx.explode(true);
         renderer.shake(0.8);
+        post.flash("#ffffff", 700, 0.8);
         for (let i = 0; i < 6; i += 1) setTimeout(() => particles.explosion(e.x + (Math.random() - 0.5) * 60, e.y + (Math.random() - 0.5) * 60, 50), i * 160);
         break;
       case "pickup":
@@ -190,6 +201,7 @@ function handleEvents(events) {
         break;
       case "mission-start":
         playMusic(game.queen ? "boss" : "mission");
+        post.set({ haze: HAZE[game.mission.theme] ?? null, tint: TINT[game.mission.theme] ?? null });
         break;
       case "mission-clear":
         sfx.clear();
@@ -220,7 +232,7 @@ function updateHud() {
   const q = game.queen;
   els.objective.classList.toggle("open", game.exitOpen);
   els.objective.textContent = game.exitOpen
-    ? "▶ Đến cửa thoát hiểm (xanh trên bản đồ)"
+    ? "Đến cửa thoát hiểm (xanh trên bản đồ)"
     : game.nests.length
       ? `Phá tổ ngoại tinh: còn ${game.nests.length}`
       : q ? "Hạ Nữ Hoàng Tổ" : "";
@@ -252,8 +264,10 @@ function banner(mission, index) {
 
 // Panels ------------------------------------------------------------------------------------------------
 
-function showPanel(html) {
+function showPanel(html, { menu = !game } = {}) {
   els.panel.innerHTML = html;
+  enhance(els.panel, { logo: "h1", primary: ".btn.primary", ghost: ".btn:not(.primary)", cards: ".mission, .offer", keys: ".controls, .keys" });
+  els.overlay.classList.toggle("menu-mode", menu);
   els.overlay.hidden = false;
   els.panel.querySelector(".btn.primary, .btn")?.focus({ preventScroll: true });
   input.clear();
@@ -270,16 +284,16 @@ function titleScreen() {
   playMusic("title");
   const list = MISSIONS.map((m, i) => {
     const open = i < loadout.unlocked;
-    return `<button class="mission" data-brief="${i}" ${open ? "" : "disabled"}><b>${i + 1}</b><span>${m.name}<br><small>${open ? m.brief.split(".")[0] + "." : "🔒 Hoàn thành nhiệm vụ trước"}</small></span><span>${open ? "▶" : ""}</span></button>`;
+    return `<button class="mission" data-brief="${i}" ${open ? "" : "disabled"}><b>${i + 1}</b><span>${m.name}<br><small>${open ? m.brief.split(".")[0] + "." : `${icon("lock", 14)} Hoàn thành nhiệm vụ trước`}</small></span><span>${open ? icon("chevron", 18) : ""}</span></button>`;
   }).join("");
   showPanel(`
     <p class="eyebrow">Trạm nghiên cứu Kepler-9</p>
     <h1>HIVE BREACH</h1>
     <p class="lead">Phá Tổ Ngoại Tinh. Một mình, một khẩu súng, và cả một trạm vũ trụ đầy quái vật. Phá hủy các tổ, hạ Nữ Hoàng và sống sót trở về.</p>
     <div class="buttons">
-      <button class="btn primary" data-brief="${Math.min(loadout.unlocked, MISSIONS.length) - 1}">▶ ${loadout.unlocked > 1 ? "Tiếp tục chiến dịch" : "Bắt đầu"}</button>
-      <button class="btn" data-armory>🛒 Kho vũ khí (${loadout.credits}¢)</button>
-      <button class="btn" data-help>⌨ Điều khiển</button>
+      <button class="btn primary" data-brief="${Math.min(loadout.unlocked, MISSIONS.length) - 1}">${icon("play")} ${loadout.unlocked > 1 ? "Tiếp tục chiến dịch" : "Bắt đầu"}</button>
+      <button class="btn" data-armory>${icon("cart")} Kho vũ khí (${loadout.credits}¢)</button>
+      <button class="btn" data-help>${icon("keyboard")} Điều khiển</button>
     </div>
     <h3>Nhiệm vụ</h3>
     <div class="missions">${list}</div>
@@ -296,7 +310,7 @@ function helpScreen() {
       <dt>Chuột phải / G</dt><dd>Ném lựu đạn</dd>
       <dt>1–6 · Q/E · con lăn</dt><dd>Đổi vũ khí</dd>
       <dt>P / Esc</dt><dd>Tạm dừng · M âm thanh · N nhạc</dd>
-      <dt>Cảm ứng</dt><dd>Nửa trái: cần di chuyển · nửa phải: cần ngắm (tự bắn) · nút 💣 » ⇄</dd>
+      <dt>Cảm ứng</dt><dd>Nửa trái: cần di chuyển · nửa phải: cần ngắm (tự bắn) · nút lựu đạn, lăn né và đổi súng</dd>
       <dt>Tay cầm</dt><dd>Cần trái di chuyển · cần phải ngắm &amp; bắn · RT bắn · LT lựu đạn · A lăn · Y/X đổi súng</dd>
     </dl>
     <h3>Mục tiêu</h3>
@@ -312,10 +326,10 @@ function briefScreen(index) {
     <h2>${m.name}</h2>
     <p class="lead">${m.brief}</p>
     <p class="muted">Tổ đẻ: ${kinds}${m.id === "hive" ? " · Trùm: Nữ Hoàng Tổ" : ""}</p>
-    <p>💡 ${m.tip}</p>
+    <p class="tip">${icon("bulb")} <span>${m.tip}</span></p>
     <div class="buttons">
-      <button class="btn primary" data-start="${index}">⚡ Xuất kích</button>
-      <button class="btn" data-armory="${index}">🛒 Kho vũ khí (${loadout.credits}¢)</button>
+      <button class="btn primary" data-start="${index}">${icon("zap")} Xuất kích</button>
+      <button class="btn" data-armory="${index}">${icon("cart")} Kho vũ khí (${loadout.credits}¢)</button>
       <button class="btn" data-title>Menu</button>
     </div>`);
 }
@@ -334,10 +348,10 @@ function armoryScreen(nextIndex) {
     <p class="eyebrow">Kho vũ khí</p>
     <h2>Trang bị cho nhiệm vụ</h2>
     <p class="credits-big">${loadout.credits}¢</p>
-    <p>${owned} · 💣 ${loadout.grenades} · ✚ ${100 + 25 * loadout.armor}</p>
+    <p>${owned} · Lựu đạn ${loadout.grenades} · Máu ${100 + 25 * loadout.armor}</p>
     <div class="shop">${rows}</div>
     <div class="buttons">
-      ${nextIndex !== undefined && nextIndex < MISSIONS.length ? `<button class="btn primary" data-brief="${nextIndex}">Tiếp: ${MISSIONS[nextIndex].name} ▶</button>` : ""}
+      ${nextIndex !== undefined && nextIndex < MISSIONS.length ? `<button class="btn primary" data-brief="${nextIndex}">Tiếp: ${MISSIONS[nextIndex].name} ${icon("arrow")}</button>` : ""}
       <button class="btn" data-title>Menu</button>
     </div>`);
   armoryScreen.next = nextIndex;
@@ -348,9 +362,9 @@ function pauseScreen() {
     <h2>Tạm dừng</h2>
     <p class="muted">${game.mission.name} · ${fmtTime(game.stats.time)}</p>
     <div class="buttons">
-      <button class="btn primary" data-resume>▶ Tiếp tục</button>
-      <button class="btn" data-restart>↻ Chơi lại nhiệm vụ</button>
-      <button class="btn" data-help-pause>⌨ Điều khiển</button>
+      <button class="btn primary" data-resume>${icon("play")} Tiếp tục</button>
+      <button class="btn" data-restart>${icon("rotate")} Chơi lại nhiệm vụ</button>
+      <button class="btn" data-help-pause>${icon("keyboard")} Điều khiển</button>
       <button class="btn" data-quit>Thoát ra menu</button>
     </div>`);
 }
@@ -366,7 +380,7 @@ function clearedScreen() {
   const last = index === MISSIONS.length - 1;
   showPanel(`
     <p class="eyebrow">${last ? "Chiến dịch hoàn thành" : "Nhiệm vụ hoàn thành"}</p>
-    <h2>${last ? "🏆 Trạm Kepler-9 đã được giải phóng!" : `✔ ${game.mission.name}`}</h2>
+    <h2>${last ? "Trạm Kepler-9 đã được giải phóng" : game.mission.name}</h2>
     ${last ? '<p class="lead">Nữ Hoàng Tổ đã gục ngã. Bạn là người duy nhất sống sót trở về.</p>' : ""}
     <div class="stats">
       <div class="stat"><b>${fmtTime(s.time)}</b><span>Thời gian</span></div>
@@ -376,7 +390,7 @@ function clearedScreen() {
       <div class="stat"><b>+${s.credits + bonus}¢</b><span>gồm thưởng ${bonus}¢</span></div>
     </div>
     <div class="buttons">
-      ${last ? '<button class="btn primary" data-title>Về menu</button>' : `<button class="btn primary" data-armory="${index + 1}">🛒 Kho vũ khí ▶</button><button class="btn" data-brief="${index + 1}">Bỏ qua, xuất kích ngay</button>`}
+      ${last ? '<button class="btn primary" data-title>Về menu</button>' : `<button class="btn primary" data-armory="${index + 1}">${icon("cart")} Kho vũ khí</button><button class="btn" data-brief="${index + 1}">Bỏ qua, xuất kích ngay</button>`}
     </div>`);
 }
 
@@ -384,11 +398,11 @@ function failedScreen() {
   track(`hive/fail-${game.mission.id}`);
   showPanel(`
     <p class="eyebrow">Mất tín hiệu</p>
-    <h2>☠ Bạn đã hy sinh</h2>
+    <h2>Bạn đã hy sinh</h2>
     <p class="muted">${game.mission.name} · còn ${game.nests.length} tổ · ${fmtTime(game.stats.time)}. Trang bị và tín dụng trở về như lúc xuất kích.</p>
     <div class="buttons">
-      <button class="btn primary" data-start="${game.missionIndex}">↻ Thử lại</button>
-      <button class="btn" data-armory="${game.missionIndex}">🛒 Kho vũ khí</button>
+      <button class="btn primary" data-start="${game.missionIndex}">${icon("rotate")} Thử lại</button>
+      <button class="btn" data-armory="${game.missionIndex}">${icon("cart")} Kho vũ khí</button>
       <button class="btn" data-title>Menu</button>
     </div>`);
 }
@@ -423,7 +437,7 @@ function togglePause() {
 }
 
 function syncSoundButtons() {
-  $("sound-btn").textContent = isMuted() ? "🔇" : "🔊";
+  $("sound-btn").innerHTML = icon(isMuted() ? "mute" : "volume", 18);
   $("music-btn").classList.toggle("off", !isMusicOn());
 }
 
@@ -457,7 +471,7 @@ els.panel.addEventListener("click", (e) => {
   else if ("help" in d) helpScreen();
   else if ("helpPause" in d) {
     helpScreen();
-    els.panel.querySelector("[data-title]").outerHTML = '<button class="btn primary" data-resume>▶ Tiếp tục</button>';
+    els.panel.querySelector("[data-title]").outerHTML = `<button class="btn primary fx-btn" data-resume>${icon("play")} Tiếp tục</button>`;
   } else if ("resume" in d) togglePause();
   else if ("restart" in d) startMission(game.missionIndex);
   else if ("quit" in d) titleScreen();
@@ -514,6 +528,7 @@ function frame(now) {
         acc -= DT;
       }
       renderer.draw(game, particles, time, elapsed, { flashes, mouse: input.mouse });
+      post.frame();
       updateHud();
     }
   } finally {

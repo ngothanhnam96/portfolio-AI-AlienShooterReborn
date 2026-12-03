@@ -71,3 +71,22 @@ levels or assets from any existing game.
 ## License
 
 [CC0 1.0](LICENSE), public domain.
+
+
+## Visual finish
+
+The game uses a shared visual kit in `src/ui/fx/`, with no dependencies:
+
+- **`post.js`:** post-processing over the game canvas.
+  - Bloom: only real lights glow, using an exposure and threshold setting.
+  - A soft light spill around bright things.
+  - Colour grade, vignette and film grain.
+  - Screen flashes for big moments.
+  - It runs on the GPU through CSS filters, at the cost of one small `drawImage` per frame. On slow machines it updates the glow every other frame.
+- **`fx.css` and `ui.js`:** the modern menu skin.
+  - A still backdrop behind the menus: a dim wash of the game colour and a perspective grid.
+  - A solid title wordmark with a crisp offset shadow.
+  - Solid panels with hairline borders, flat call-to-action buttons, keycaps and one line-icon set (`src/ui/icons.js`).
+  - Cinematic stage banners.
+  - With `prefers-reduced-motion`, everything still is held still.
+Each deck of the station has its own grade. The exposure is set low so the light-grey walls never glow; only muzzle flashes, acid and alarm lights do.

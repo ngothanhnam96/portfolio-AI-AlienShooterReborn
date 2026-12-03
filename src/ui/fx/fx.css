@@ -1,0 +1,182 @@
+/* fx.css — shared "modern game" finish: post-processing layers and menu
+   components. Every class starts with fx- so it never collides with a game's
+   own styles. A game sets its accent with --fx-a, the title colour with
+   --fx-logo and the backdrop tint with --fx-b on any ancestor. The chrome stays
+   quiet (solid fills, hairlines, one easing); the richness lives in the canvas. */
+
+:where(:root) {
+  --fx-a: #ffb02e;
+  --fx-b: #4fd1ff;
+  --fx-logo: #f4f6fb;
+  --fx-ink: #0a0d18;
+  --fx-glass: rgba(14, 18, 30, 0.94);
+  --fx-line: rgba(255, 255, 255, 0.12);
+  --fx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ------------------------------------------------------- post-processing */
+
+.fx-bloom, .fx-grade, .fx-flash {
+  position: absolute;
+  pointer-events: none;
+}
+.fx-bloom { mix-blend-mode: screen; image-rendering: auto; z-index: 1; }
+.fx-grade { z-index: 2; }
+.fx-flash { z-index: 3; opacity: 0; }
+
+.fx-grain::after {
+  content: "";
+  position: absolute; inset: -50%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  animation: fx-grain 0.9s steps(5) infinite;
+}
+@keyframes fx-grain {
+  0% { transform: translate(0, 0); } 20% { transform: translate(-6%, 4%); } 40% { transform: translate(5%, -7%); }
+  60% { transform: translate(-3%, -4%); } 80% { transform: translate(7%, 6%); } 100% { transform: translate(0, 0); }
+}
+.fx-grade { overflow: hidden; }
+.fx-scanlines::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+}
+
+/* ------------------------------------------------------------- backdrop */
+
+/* Drop <div class="fx-backdrop"></div> behind a menu: a dim wash of the
+   game's colour and a still floor grid receding to the horizon. */
+.fx-backdrop {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  background:
+    radial-gradient(70% 55% at 50% 0%, color-mix(in srgb, var(--fx-a) 14%, transparent), transparent 70%),
+    radial-gradient(80% 60% at 50% 110%, color-mix(in srgb, var(--fx-a) 10%, transparent), transparent 70%),
+    var(--fx-ink);
+}
+.fx-backdrop::before {
+  content: "";
+  position: absolute; left: -50%; right: -50%; bottom: -10%; height: 60%;
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--fx-b) 40%, transparent) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--fx-b) 40%, transparent) 0 1px, transparent 1px 64px);
+  transform: perspective(420px) rotateX(62deg);
+  transform-origin: 50% 0;
+  mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 70%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 70%, transparent);
+  opacity: 0.22;
+}
+
+/* ------------------------------------------------------------- the logo */
+
+.fx-logo {
+  position: relative;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.18;
+  padding: 0.14em 0.04em 0.02em;
+  text-transform: uppercase;
+  color: var(--fx-logo);
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.55);
+}
+.fx-logo .fx-hot, .fx-logo span { color: var(--fx-a); }
+.fx-tagline {
+  display: inline-flex; align-items: center; gap: 12px;
+  font: 500 13px/1.2 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0; text-transform: none;
+  color: rgba(226, 232, 244, 0.68);
+}
+.fx-tagline::before {
+  content: ""; width: 24px; height: 1px;
+  background: var(--fx-a);
+}
+
+/* ---------------------------------------------------------------- panels */
+
+.fx-panel {
+  position: relative;
+  background: var(--fx-glass);
+  border: 1px solid var(--fx-line);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  animation: fx-panel-in 0.32s var(--fx-ease) both;
+}
+@keyframes fx-panel-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* --------------------------------------------------------------- buttons */
+
+.fx-btn {
+  position: relative;
+  border: 0 !important;
+  border-radius: 10px;
+  padding: 12px 24px;
+  font-weight: 600 !important;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #120a00 !important;
+  background: var(--fx-a) !important;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+  cursor: pointer;
+  transition: transform 0.16s var(--fx-ease), filter 0.16s var(--fx-ease);
+}
+.fx-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.fx-btn:active { transform: translateY(1px); }
+.fx-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.fx-btn-ghost {
+  border-radius: 10px;
+  border: 1px solid var(--fx-line) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  transition: background 0.16s var(--fx-ease), border-color 0.16s var(--fx-ease);
+}
+.fx-btn-ghost:hover { background: rgba(255, 255, 255, 0.1) !important; border-color: rgba(255, 255, 255, 0.24) !important; }
+.fx-btn-ghost:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* ----------------------------------------------------------------- cards */
+
+.fx-card {
+  position: relative; overflow: hidden;
+  transition: transform 0.2s var(--fx-ease), border-color 0.2s var(--fx-ease), background 0.2s var(--fx-ease);
+}
+.fx-card:hover:not(:disabled) { transform: translateY(-1px); border-color: rgba(255, 255, 255, 0.24); }
+.fx-card:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* ------------------------------------------------------------ keycaps */
+
+.fx-keys kbd, kbd.fx-key {
+  display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px;
+  border-radius: 6px;
+  font: 500 12px/1 ui-monospace, Consolas, monospace;
+  color: #e9eefc;
+  background: #262c3f;
+  box-shadow: 0 2px 0 #10131f;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ------------------------------------------------- level banner / wipe */
+
+.fx-banner {
+  position: absolute; left: 0; right: 0; top: 50%; z-index: 4;
+  transform: translateY(-50%);
+  display: grid; place-items: center; gap: 8px;
+  padding: 20px 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.72) 15%, rgba(0, 0, 0, 0.72) 85%, transparent);
+  animation: fx-banner 2.4s var(--fx-ease) both;
+}
+.fx-banner b {
+  font: 600 clamp(26px, 5vw, 52px)/1.1 "Segoe UI", system-ui, sans-serif; letter-spacing: 0.01em;
+  color: var(--fx-logo); text-shadow: 0 3px 0 rgba(0, 0, 0, 0.6);
+}
+.fx-banner small { font: 500 13px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: 0; color: var(--fx-a); }
+@keyframes fx-banner {
+  0% { opacity: 0; clip-path: inset(0 50% 0 50%); }
+  15% { opacity: 1; clip-path: inset(0 0 0 0); }
+  80% { opacity: 1; clip-path: inset(0 0 0 0); }
+  100% { opacity: 0; clip-path: inset(0 0 0 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-panel, .fx-banner, .fx-grain::after { animation: none !important; }
+}

@@ -8,11 +8,12 @@
   <title>Hive Breach</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="src/ui/fx/fx.css">
 </head>
 <body>
   <header class="hud" id="hud">
     <div class="hud-block hp" title="Máu">
-      <span class="hud-icon" aria-hidden="true">✚</span>
+      <span class="hud-icon"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span>
       <div class="bar"><i id="hp-fill"></i></div>
       <b id="hp-text">100</b>
     </div>
@@ -21,13 +22,13 @@
       <span id="weapon-name">Súng lục P-9</span>
       <b id="weapon-ammo">∞</b>
     </div>
-    <div class="hud-block" title="Lựu đạn (chuột phải / G)"><span aria-hidden="true">💣</span> <b id="grenades">3</b></div>
+    <div class="hud-block" title="Lựu đạn (chuột phải / G)"><span class="hud-glyph"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="13" r="8"/><path d="m15.5 7.5 2-2"/><path d="M19 3.5 20.5 2"/></svg></span><b id="grenades">3</b></div>
     <div class="hud-block" title="Tín dụng"><span aria-hidden="true">¢</span> <b id="credits">0</b></div>
     <div class="hud-block objective" id="objective"></div>
     <div class="hud-actions">
-      <button class="hud-btn" id="pause-btn" aria-label="Tạm dừng (P)" title="Tạm dừng (P)">⏸</button>
-      <button class="hud-btn" id="music-btn" aria-label="Nhạc (N)" title="Nhạc (N)">♫</button>
-      <button class="hud-btn" id="sound-btn" aria-label="Âm thanh (M)" title="Âm thanh (M)">🔊</button>
+      <button class="hud-btn" id="pause-btn" aria-label="Tạm dừng (P)" title="Tạm dừng (P)"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg></button>
+      <button class="hud-btn" id="music-btn" aria-label="Nhạc (N)" title="Nhạc (N)"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
+      <button class="hud-btn" id="sound-btn" aria-label="Âm thanh (M)" title="Âm thanh (M)"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6a1.4 1.4 0 0 1-1 .4H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg></button>
     </div>
   </header>
 
@@ -44,16 +45,17 @@
       <div class="stick" data-stick="move" hidden><i></i></div>
       <div class="stick aim" data-stick="aim" hidden><i></i></div>
       <div class="touch-buttons">
-        <button data-button="cycle">⇄</button>
-        <button data-button="grenade">💣</button>
-        <button data-button="dash">»</button>
+        <button data-button="cycle" aria-label="Đổi súng"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg></button>
+        <button data-button="grenade" aria-label="Lựu đạn"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="13" r="8"/><path d="m15.5 7.5 2-2"/><path d="M19 3.5 20.5 2"/></svg></button>
+        <button data-button="dash" aria-label="Lăn né"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/></svg></button>
       </div>
       <p class="touch-hint">Trái: di chuyển · Phải: ngắm &amp; bắn</p>
     </div>
   </main>
 
   <section class="overlay" id="overlay" hidden>
-    <div class="panel" id="panel" role="dialog" aria-modal="true"></div>
+    <div class="fx-backdrop" aria-hidden="true"></div>
+    <div class="panel fx-panel" id="panel" role="dialog" aria-modal="true"></div>
   </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
