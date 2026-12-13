@@ -6,6 +6,7 @@
 import { TILE, VIEW_W, VIEW_H } from "../core/constants.js";
 import { ALIENS } from "../core/aliens.js";
 import { WEAPONS } from "../core/weapons.js";
+import { paintStation } from "./station.js";
 
 export const THEMES = {
   cargo: { floor: "#2c3440", floor2: "#323b48", line: "#3c4756", wall: "#56606e", wallTop: "#7a8696", wallFront: "#363d48", accent: "#f2b134" },
@@ -82,6 +83,7 @@ export function createRenderer(canvas) {
   let decals = null;
   let dctx = null;
   let mapFor = null;
+  let lamps = [];
 
   function resize() {
     const root = document.documentElement;
@@ -111,64 +113,7 @@ export function createRenderer(canvas) {
     mapLayer.width = map.pixelW;
     mapLayer.height = map.pixelH;
     const m = mapLayer.getContext("2d");
-    m.fillStyle = "#07080b";
-    m.fillRect(0, 0, map.pixelW, map.pixelH);
-    let seed = 7;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let ty = 0; ty < map.h; ty += 1) {
-      for (let tx = 0; tx < map.w; tx += 1) {
-        const x = tx * TILE;
-        const y = ty * TILE;
-        if (map.isSolid(tx, ty)) continue;
-        m.fillStyle = (tx + ty) % 2 ? theme.floor : theme.floor2;
-        m.fillRect(x, y, TILE, TILE);
-        m.strokeStyle = theme.line;
-        m.lineWidth = 1;
-        m.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
-        if (game.mission.theme === "hive") {
-          m.strokeStyle = "rgba(214,92,255,0.18)";
-          m.beginPath();
-          m.moveTo(x + rnd() * TILE, y);
-          m.quadraticCurveTo(x + rnd() * TILE, y + TILE / 2, x + rnd() * TILE, y + TILE);
-          m.stroke();
-        } else if (rnd() < 0.08) {
-          m.fillStyle = theme.line;
-          m.fillRect(x + 6, y + 6, TILE - 12, 2);
-          m.fillRect(x + 6, y + TILE - 8, TILE - 12, 2);
-        } else if (rnd() < 0.04) {
-          m.fillStyle = "rgba(0,0,0,0.18)";
-          m.beginPath();
-          m.arc(x + TILE / 2, y + TILE / 2, 6 + rnd() * 6, 0, Math.PI * 2);
-          m.fill();
-        }
-      }
-    }
-    // Walls: a lit top face, and a dark front face where the floor is below.
-    for (let ty = 0; ty < map.h; ty += 1) {
-      for (let tx = 0; tx < map.w; tx += 1) {
-        if (!map.isSolid(tx, ty)) continue;
-        const touchesFloor = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].some(([dx, dy]) => !map.isSolid(tx + dx, ty + dy) && tx + dx >= 0 && ty + dy >= 0 && tx + dx < map.w && ty + dy < map.h);
-        if (!touchesFloor) continue;
-        const x = tx * TILE;
-        const y = ty * TILE;
-        m.fillStyle = theme.wall;
-        m.fillRect(x, y, TILE, TILE);
-        m.fillStyle = theme.wallTop;
-        m.fillRect(x, y, TILE, TILE - 7);
-        m.fillStyle = "rgba(255,255,255,0.08)";
-        m.fillRect(x + 2, y + 2, TILE - 4, 2);
-        if (!map.isSolid(tx, ty + 1) && ty + 1 < map.h) {
-          m.fillStyle = theme.wallFront;
-          m.fillRect(x, y + TILE - 7, TILE, 7);
-          if ((tx * 7 + ty) % 5 === 0) {
-            m.fillStyle = theme.accent;
-            m.fillRect(x + 4, y + TILE - 5, 6, 2);
-          }
-          m.fillStyle = "rgba(0,0,0,0.3)";
-          m.fillRect(x, y + TILE, TILE, 5);
-        }
-      }
-    }
+    lamps = paintStation(m, map, theme, game.mission.theme);
     decals = document.createElement("canvas");
     decals.width = map.pixelW;
     decals.height = map.pixelH;
@@ -622,9 +567,41 @@ export function createRenderer(canvas) {
     hole(game.map.exit.x - cam.x, game.map.exit.y - cam.y, 40, game.exitOpen ? 0.8 : 0.45);
     for (const s of game.shots) if (s.weapon === "plasma" || s.weapon === "flamer" || s.weapon === "rocket") hole(s.x - cam.x, s.y - cam.y, s.weapon === "flamer" ? 26 : 30, 0.5);
     for (const s of game.spits) hole(s.x - cam.x, s.y - cam.y, 14, 0.5);
+    for (const l of lamps) if (onScreen(l)) hole(l.x - cam.x, l.y - cam.y + 8, 34, 0.55);
     for (const f of flashes) hole(f.x - cam.x, f.y - cam.y, f.r, 0.9);
     for (const q of particles.items) if (q.light) hole(q.x - cam.x, q.y - cam.y, q.light * (1 - q.age / q.life), 1);
     ctx.drawImage(light, 0, 0);
+    drawGlows(game, time, flashes);
+  }
+
+  const onScreen = (o) => o.x > cam.x - 60 && o.y > cam.y - 60 && o.x < cam.x + VIEW_W + 60 && o.y < cam.y + VIEW_H + 60;
+
+  /** Coloured light laid over the darkness: lamps, nests, the exit, acid, plasma and fire. */
+  function drawGlows(game, time, flashes) {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const glow = (wx, wy, r, color, a) => {
+      const x = wx - cam.x;
+      const y = wy - cam.y;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, color);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.globalAlpha = a;
+      ctx.fillStyle = g;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    };
+    for (const l of lamps) if (onScreen(l)) glow(l.x, l.y + 4, 24, l.color, 0.22 + (still ? 0 : Math.sin(time * 2 + l.x) * 0.05));
+    for (const n of game.nests) if (onScreen(n)) glow(n.x, n.y, 40, n.active ? "#8cff78" : "#9a5cc0", 0.24);
+    glow(game.map.exit.x, game.map.exit.y, 36, game.exitOpen ? "#59f08a" : "#ff4d5e", 0.3);
+    for (const s of game.spits) glow(s.x, s.y, 14, "#a6ff4d", 0.45);
+    for (const s of game.shots) {
+      if (s.weapon === "plasma") glow(s.x, s.y, 20, "#7ef3ff", 0.45);
+      else if (s.weapon === "flamer") glow(s.x, s.y, 18, "#ff8a2f", 0.25);
+      else if (s.weapon === "rocket") glow(s.x, s.y, 20, "#ffb347", 0.45);
+    }
+    for (const f of flashes) glow(f.x, f.y, f.r * 0.8, "#ffcf7a", 0.22);
+    ctx.restore();
   }
 
   function drawMinimap(game) {

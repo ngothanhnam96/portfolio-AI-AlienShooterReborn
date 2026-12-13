@@ -80,3 +80,7 @@ Failing a mission returns you to the loadout you set out with.
 Keyboard + mouse (aim = angle from the soldier to the crosshair), touch (left half: move stick,
 right half: aim stick that fires while pushed; buttons for grenade, roll, weapon), gamepad
 (left stick move, right stick aim and fire, triggers, A roll, X/Y weapon).
+
+## The station art
+
+`src/ui/station.js` paints each deck once: bevelled plating with rivets and grates, cargo chevrons, lab guide stripes, reactor conduits, hydroponic growth or hive flesh, shadows under overhanging walls and lamps on the wall faces. In play, those lamps, nests, the exit, acid and plasma add coloured light over the darkness. Floor fittings stay flush so they never read as obstacles.
