@@ -2,13 +2,13 @@
 // rewriting the menus themselves: call enhance(panel) after the game fills it.
 
 const DEFAULTS = {
-  logo: "h1",                     // big title → solid wordmark with a crisp offset shadow
+  logo: "h1",                     // big title → solid wordmark with an offset shadow
   tagline: ".eyebrow",            // small kicker above the title
   primary: "button.primary",      // the main call to action
   ghost: "button:not(.primary)",  // every other plain button
-  cards: "",                      // selectable cards that lift 1px on hover
+  cards: "",                      // selectable cards that should lift and glint
   keys: ".controls",              // a table/list of <kbd> keys
-  idle: false,                    // legacy: marks the first primary button (no animation)
+  idle: true,                     // marks the first primary button (kept for markup hooks; no animation)
 };
 
 /**
