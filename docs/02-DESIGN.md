@@ -88,3 +88,7 @@ right half: aim stick that fires while pushed; buttons for grenade, roll, weapon
 ## The big moments
 
 A destroyed nest sends a green shockwave across the deck. Three or more kills within 1.2 s are called out as `×N LIÊN HOÀN`. When the Queen dies, light bursts from the body, the battle clock drops to 35% for 1.6 s and `NỮ HOÀNG GỤC NGÃ` is stamped over the hive. Reduced motion keeps the words and skips the waves and the slow motion.
+
+## Result cards
+
+`src/ui/result.js` tops a cleared mission with the extraction shuttle climbing off its pad, and a death with a heart monitor losing its beat. Figures arrive one by one while counting up, and a sharp or nearly untouched run earns a stamped commendation. Reduced motion shows the finished card.

@@ -162,3 +162,13 @@ body.touch-ui canvas { cursor: default; }
     border-color: var(--danger) !important;
   }
 }
+
+/* Result cards ------------------------------------------------------------------------------ */
+.scene { display: block; width: min(320px, 100%); aspect-ratio: 320 / 96; margin: 0 auto 8px; }
+.stats.rise .stat { animation: rise 0.4s ease-out calc(var(--i) * 0.28s) both; }
+.medals { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; }
+.medals span { padding: 4px 14px; border: 2px solid #f5d76e; border-radius: 8px; color: #f5d76e; font-weight: 600; animation: stamp 0.35s ease-out calc(1.5s + var(--i) * 0.3s) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes stamp { from { opacity: 0; transform: scale(1.8) rotate(-8deg); } to { transform: rotate(-3deg); } }
+@media (max-height: 560px) { .scene { width: 220px; } }
+@media (prefers-reduced-motion: reduce) { .stats.rise .stat, .medals span { animation: none; } }

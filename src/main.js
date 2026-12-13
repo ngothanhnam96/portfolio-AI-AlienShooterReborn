@@ -13,6 +13,7 @@ import { createInput } from "./ui/input.js";
 import { icon } from "./ui/icons.js";
 import { createPost } from "./ui/fx/post.js";
 import { enhance } from "./ui/fx/ui.js";
+import { settle } from "./ui/result.js";
 import { createRenderer, Particles } from "./ui/render.js";
 import { isMusicOn, isMuted, playMusic, setMusic, setMuted, sfx } from "./ui/audio.js";
 import { load, save } from "./ui/storage.js";
@@ -382,24 +383,34 @@ function clearedScreen() {
   track(`hive/clear-${game.mission.id}`);
   const last = index === MISSIONS.length - 1;
   showPanel(`
+    <canvas class="scene" aria-hidden="true"></canvas>
     <p class="eyebrow">${last ? "Chiến dịch hoàn thành" : "Nhiệm vụ hoàn thành"}</p>
     <h2>${last ? "Trạm Kepler-9 đã được giải phóng" : game.mission.name}</h2>
     ${last ? '<p class="lead">Nữ Hoàng Tổ đã gục ngã. Bạn là người duy nhất sống sót trở về.</p>' : ""}
-    <div class="stats">
-      <div class="stat"><b>${fmtTime(s.time)}</b><span>Thời gian</span></div>
-      <div class="stat"><b>${s.kills}</b><span>Hạ gục</span></div>
-      <div class="stat"><b>${accuracy}%</b><span>Chính xác</span></div>
-      <div class="stat"><b>${Math.round(s.damageTaken)}</b><span>Sát thương nhận</span></div>
-      <div class="stat"><b>+${s.credits + bonus}¢</b><span>gồm thưởng ${bonus}¢</span></div>
+    <div class="stats rise">
+      <div class="stat" style="--i:0"><b>${fmtTime(s.time)}</b><span>Thời gian</span></div>
+      <div class="stat" style="--i:1"><b data-count="${s.kills}">${s.kills}</b><span>Hạ gục</span></div>
+      <div class="stat" style="--i:2"><b data-count="${accuracy}" data-suffix="%">${accuracy}%</b><span>Chính xác</span></div>
+      <div class="stat" style="--i:3"><b data-count="${Math.round(s.damageTaken)}">${Math.round(s.damageTaken)}</b><span>Sát thương nhận</span></div>
+      <div class="stat" style="--i:4"><b data-count="${s.credits + bonus}" data-prefix="+" data-suffix="¢">+${s.credits + bonus}¢</b><span>gồm thưởng ${bonus}¢</span></div>
     </div>
+    ${medals(accuracy, s.damageTaken)}
     <div class="buttons">
       ${last ? '<button class="btn primary" data-title>Về menu</button>' : `<button class="btn primary" data-armory="${index + 1}">${icon("cart")} Kho vũ khí</button><button class="btn" data-brief="${index + 1}">Bỏ qua, xuất kích ngay</button>`}
     </div>`);
+  settle(els.panel, { won: true });
+}
+
+/** Commendations for a clean run, stamped under the figures. */
+function medals(accuracy, damage) {
+  const earned = [accuracy >= 60 && "Xạ thủ", damage < 40 && "Bất khả xâm phạm"].filter(Boolean);
+  return earned.length ? `<p class="medals">${earned.map((name, i) => `<span style="--i:${i}">${name}</span>`).join("")}</p>` : "";
 }
 
 function failedScreen() {
   track(`hive/fail-${game.mission.id}`);
   showPanel(`
+    <canvas class="scene" aria-hidden="true"></canvas>
     <p class="eyebrow">Mất tín hiệu</p>
     <h2>Bạn đã hy sinh</h2>
     <p class="muted">${game.mission.name} · còn ${game.nests.length} tổ · ${fmtTime(game.stats.time)}. Trang bị và tín dụng trở về như lúc xuất kích.</p>
@@ -408,6 +419,7 @@ function failedScreen() {
       <button class="btn" data-armory="${game.missionIndex}">${icon("cart")} Kho vũ khí</button>
       <button class="btn" data-title>Menu</button>
     </div>`);
+  settle(els.panel, { won: false });
 }
 
 // Flow ---------------------------------------------------------------------------------------------------
