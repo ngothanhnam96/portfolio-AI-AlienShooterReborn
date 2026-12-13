@@ -84,6 +84,11 @@ export function createRenderer(canvas) {
   let dctx = null;
   let mapFor = null;
   let lamps = [];
+  let waves = []; // shockwaves and boss rays, in world pixels
+  let call = null; // the big words over the battle
+  let chain = { n: 0, at: 0 };
+  let slowUntil = 0;
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function resize() {
     const root = document.documentElement;
@@ -626,6 +631,65 @@ export function createRenderer(canvas) {
     ctx.fillRect(x0 + game.player.x * k - 1.5, y0 + game.player.y * k - 1.5, 3, 3);
   }
 
+  /** Shockwaves, the Queen's last light and the shouted call, above the darkness. */
+  function drawMoments(dt) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const w of waves) {
+      w.t += dt;
+      const k = w.t / w.life;
+      const x = w.x - cam.x;
+      const y = w.y - cam.y;
+      ctx.globalAlpha = Math.max(0, 1 - k);
+      if (w.rays) {
+        const reach = 40 + w.t * 190;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, reach);
+        g.addColorStop(0, "#ffffff");
+        g.addColorStop(0.4, w.color);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.globalAlpha *= 0.65;
+        ctx.beginPath();
+        for (let i = 0; i < 10; i += 1) {
+          const a = (i / 10) * Math.PI * 2 + w.t * 0.7;
+          ctx.moveTo(x, y);
+          ctx.arc(x, y, reach, a, a + (i % 2 ? 0.09 : 0.2));
+          ctx.closePath();
+        }
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = w.color;
+        ctx.lineWidth = 8 * (1 - k) + 1;
+        ctx.beginPath();
+        ctx.arc(x, y, w.r * Math.sqrt(k), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    waves = waves.filter((w) => w.t < w.life);
+    if (!call) return;
+    call.t += dt;
+    if (call.t > call.life) {
+      call = null;
+      return;
+    }
+    const punch = 1 + Math.max(0, 0.16 - call.t) * 4;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, (call.life - call.t) * 3.5);
+    ctx.translate(VIEW_W / 2, call.y);
+    ctx.scale(punch, punch);
+    ctx.font = `900 ${call.size}px system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = call.size / 5;
+    ctx.strokeStyle = "rgba(6,10,14,.92)";
+    ctx.strokeText(call.text, 0, 0);
+    ctx.fillStyle = call.color;
+    ctx.fillText(call.text, 0, 0);
+    ctx.restore();
+  }
+
   function drawCrosshair(mouse) {
     if (!mouse) return;
     const box = canvas.getBoundingClientRect();
@@ -677,6 +741,7 @@ export function createRenderer(canvas) {
     drawParticles(particles);
     ctx.restore();
     drawLighting(game, particles, time, flashes);
+    drawMoments(dt);
     drawMinimap(game);
     drawCrosshair(mouse);
   }
@@ -688,6 +753,30 @@ export function createRenderer(canvas) {
     scorch,
     shake(amount) {
       shake = Math.max(shake, amount);
+    },
+    /** A nest bursting: a shockwave across the deck. */
+    nestBurst(x, y) {
+      if (!calm()) waves.push({ x, y, r: 120, color: "#8cff78", t: 0, life: 0.55 });
+    },
+    /** Count kills that land close together and call out the run. */
+    kill(now) {
+      chain = { n: now - chain.at < 1.2 ? chain.n + 1 : 1, at: now };
+      if (chain.n >= 3 && call?.size !== 30) call = { text: `×${chain.n} LIÊN HOÀN`, color: chain.n >= 8 ? "#ff7a9c" : "#ffd23f", size: 17, y: 46, t: 0, life: 1.1 };
+    },
+    queenFall(x, y) {
+      call = { text: "NỮ HOÀNG GỤC NGÃ", color: "#ffd23f", size: 30, y: 70, t: 0, life: 2.6 };
+      if (calm()) return;
+      slowUntil = performance.now() + 1600;
+      waves.push({ x, y, rays: true, color: "#ff5ab4", t: 0, life: 2.2 }, { x, y, r: 220, color: "#ffd23f", t: 0, life: 0.9 });
+    },
+    timeScale() {
+      return performance.now() < slowUntil ? 0.35 : 1;
+    },
+    clearMoments() {
+      waves = [];
+      call = null;
+      chain = { n: 0, at: 0 };
+      slowUntil = 0;
     },
     toWorldAngle,
     get camera() {

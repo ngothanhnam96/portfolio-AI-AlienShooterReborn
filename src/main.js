@@ -101,6 +101,7 @@ function handleEvents(events) {
         const color = GORE[e.kind];
         const size = ALIENS[e.kind].r * 1.6;
         renderer.splat(e.x, e.y, color, size);
+        if (!e.silent) renderer.kill(time);
         particles.burst(e.x, e.y, color, 10, 110, { life: 0.5 });
         if (e.credits) particles.add({ shape: "text", text: `+${e.credits}¢`, x: e.x, y: e.y - 8, vy: -20, color: "#f5d76e", life: 0.8 });
         break;
@@ -149,6 +150,7 @@ function handleEvents(events) {
         sfx.nestDeath();
         particles.explosion(e.x, e.y, 60);
         renderer.splat(e.x, e.y, GORE.nest, 26);
+        renderer.nestBurst(e.x, e.y);
         renderer.shake(0.35);
         particles.add({ shape: "text", text: `TỔ ĐÃ DIỆT +${e.credits}¢`, x: e.x, y: e.y - 20, vy: -14, color: "#59f08a", life: 1.4 });
         toast(e.left ? `Còn ${e.left} tổ` : "Đã diệt hết tổ");
@@ -182,7 +184,8 @@ function handleEvents(events) {
       case "queen-death":
         sfx.explode(true);
         renderer.shake(0.8);
-        post.flash("#ffffff", 700, 0.8);
+        post.flash("#ffffff", 450, 0.6);
+        renderer.queenFall(e.x, e.y);
         for (let i = 0; i < 6; i += 1) setTimeout(() => particles.explosion(e.x + (Math.random() - 0.5) * 60, e.y + (Math.random() - 0.5) * 60, 50), i * 160);
         break;
       case "pickup":
@@ -414,6 +417,7 @@ function startMission(index) {
   game = new Game(index, loadout, { seed: (Math.random() * 2 ** 31) | 0 });
   if (window.__hbDebug) window.__hbDebug.game = game;
   particles.items = [];
+  renderer.clearMoments();
   lastState = game.state;
   handleEvents(game.takeEvents());
   banner(game.mission, index);
@@ -522,7 +526,7 @@ function frame(now) {
   last = now;
   try {
     if (game) {
-      acc += elapsed;
+      acc += elapsed * renderer.timeScale();
       while (acc >= DT) {
         tick(input.snapshot());
         acc -= DT;

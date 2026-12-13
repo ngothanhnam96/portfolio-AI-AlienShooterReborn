@@ -84,3 +84,7 @@ right half: aim stick that fires while pushed; buttons for grenade, roll, weapon
 ## The station art
 
 `src/ui/station.js` paints each deck once: bevelled plating with rivets and grates, cargo chevrons, lab guide stripes, reactor conduits, hydroponic growth or hive flesh, shadows under overhanging walls and lamps on the wall faces. In play, those lamps, nests, the exit, acid and plasma add coloured light over the darkness. Floor fittings stay flush so they never read as obstacles.
+
+## The big moments
+
+A destroyed nest sends a green shockwave across the deck. Three or more kills within 1.2 s are called out as `×N LIÊN HOÀN`. When the Queen dies, light bursts from the body, the battle clock drops to 35% for 1.6 s and `NỮ HOÀNG GỤC NGÃ` is stamped over the hive. Reduced motion keeps the words and skips the waves and the slow motion.
