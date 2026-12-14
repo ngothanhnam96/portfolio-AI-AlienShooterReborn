@@ -4,9 +4,8 @@ import { MISSIONS, missionMap } from "../src/core/missions.js";
 import { FlowField } from "../src/core/flowfield.js";
 import { ALIENS } from "../src/core/aliens.js";
 
-test("five missions with unique ids and valid nest mixes", () => {
-  assert.equal(MISSIONS.length, 5);
-  assert.equal(new Set(MISSIONS.map((m) => m.id)).size, 5);
+test("every mission has a unique id and a valid nest mix", () => {
+  assert.equal(new Set(MISSIONS.map((m) => m.id)).size, MISSIONS.length);
   for (const m of MISSIONS) {
     for (const kind of Object.keys(m.mix)) assert.ok(ALIENS[kind] && !ALIENS[kind].boss, `${m.id}: ${kind}`);
     assert.ok(m.brief.length > 20 && m.tip.length > 20);

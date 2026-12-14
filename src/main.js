@@ -74,7 +74,7 @@ function throttled(name, gap) {
 
 // Events → sound, particles, decals -------------------------------------------------------------------
 
-const GORE = { crawler: "#5d8a2a", spitter: "#9be03a", brute: "#6b5c8a", exploder: "#c6e04a", queen: "#a84bd0", nest: "#7a3f7a" };
+const GORE = { crawler: "#5d8a2a", spitter: "#9be03a", brute: "#6b5c8a", exploder: "#c6e04a", queen: "#a84bd0", husk: "#8a3a46", hand: "#8a3a46", nest: "#7a3f7a" };
 
 function handleEvents(events) {
   for (const e of events) {
@@ -174,6 +174,24 @@ function handleEvents(events) {
       case "fuse":
         sfx.empty();
         break;
+      case "boss-wake":
+        sfx.roar();
+        renderer.shake(0.3);
+        announce("Trùm", ALIENS[e.kind].name, ALIENS[e.kind].title);
+        break;
+      case "boss-slam":
+      case "boss-lunge":
+        sfx.roar();
+        break;
+      case "boss-hands":
+        sfx.hatch();
+        break;
+      case "boss-quake":
+        sfx.thud();
+        renderer.shake(0.45);
+        particles.add({ x: e.x, y: e.y, shape: "ring", color: "#ff9aa0", size: e.r, life: 0.4 });
+        particles.burst(e.x, e.y, "#9a7a70", 26, 200, { life: 0.5, size: 2.5 });
+        break;
       case "queen-spray":
       case "queen-brood":
       case "queen-charge":
@@ -256,13 +274,17 @@ function toast(text, ms = 1800) {
 }
 
 function banner(mission, index) {
-  els.banner.innerHTML = `<small>Nhiệm vụ ${index + 1}/${MISSIONS.length}</small><strong>${mission.name}</strong><span>Phá ${game.nests.length} tổ${game.boss ? ` · hạ ${ALIENS[game.boss.kind].name}` : ""} · đến cửa thoát hiểm</span>`;
+  announce(`Nhiệm vụ ${index + 1}/${MISSIONS.length}`, mission.name, `Phá ${game.nests.length} tổ${game.boss ? ` · hạ ${ALIENS[game.boss.kind].name}` : ""} · đến cửa thoát hiểm`);
+}
+
+function announce(small, big, line) {
+  els.banner.innerHTML = `<small>${small}</small><strong>${big}</strong><span>${line}</span>`;
   els.banner.hidden = false;
   els.banner.style.animation = "none";
   void els.banner.offsetWidth;
   els.banner.style.animation = "";
-  clearTimeout(banner.t);
-  banner.t = setTimeout(() => {
+  clearTimeout(announce.t);
+  announce.t = setTimeout(() => {
     els.banner.hidden = true;
   }, 2300);
 }

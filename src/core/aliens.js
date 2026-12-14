@@ -4,7 +4,7 @@ import { lineOfSight } from "./map.js";
 import { bite, chaseDir, dist, walk } from "./steering.js";
 import { BOSSES, updateBoss } from "./bosses.js";
 
-export { QUEEN } from "./bosses.js";
+export { HUSK, QUEEN } from "./bosses.js";
 
 /**
  * speed px/s, r radius, bite: contact damage (per `biteRate` seconds), credits on death,
@@ -15,6 +15,8 @@ export const ALIENS = {
   spitter: { name: "Nhện Phun Axit", hp: 36, speed: 58, r: 9, bite: 6, biteRate: 1, credits: 10, score: 25, aggro: 300, spit: { damage: 11, speed: 175, rate: 1.7, range: 230, keep: 120 } },
   brute: { name: "Giáp Xác Khổng Lồ", hp: 190, speed: 48, r: 14, bite: 15, biteRate: 1, credits: 30, score: 80, aggro: 280, charge: { windup: 0.7, speed: 235, time: 0.85, damage: 26, range: 170, rest: 2.4 } },
   exploder: { name: "Túi Nổ", hp: 26, speed: 80, r: 9, bite: 0, biteRate: 1, credits: 8, score: 20, aggro: 280, blast: { fuse: 0.45, radius: 62, damage: 34, trigger: 34 } },
+  // Shed by Kẻ Khâu Xác.
+  hand: { name: "Bàn Tay Bò", hp: 12, speed: 132, r: 6, bite: 5, biteRate: 0.8, credits: 2, score: 5, aggro: 300 },
   ...BOSSES,
 };
 
@@ -73,6 +75,7 @@ export function updateAlien(game, alien, dt) {
 
   switch (alien.kind) {
     case "crawler":
+    case "hand":
       walk(game, alien, chaseDir(game, alien), type.speed, dt);
       bite(game, alien, type);
       break;

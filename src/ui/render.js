@@ -7,6 +7,7 @@ import { TILE, VIEW_W, VIEW_H } from "../core/constants.js";
 import { ALIENS } from "../core/aliens.js";
 import { WEAPONS } from "../core/weapons.js";
 import { paintStation } from "./station.js";
+import { drawBoss, drawWarnings } from "./bossart.js";
 
 export const THEMES = {
   cargo: { floor: "#2c3440", floor2: "#323b48", line: "#3c4756", wall: "#56606e", wallTop: "#7a8696", wallFront: "#363d48", accent: "#f2b134" },
@@ -22,6 +23,8 @@ const ALIEN_COLORS = {
   brute: { body: "#5a5468", dark: "#35303f", light: "#8e86a3", eye: "#ff4d4d" },
   exploder: { body: "#a8b83a", dark: "#6c7820", light: "#eaff7a", eye: "#ffffff" },
   queen: { body: "#4b2a5c", dark: "#2a1535", light: "#9a5cc0", eye: "#ff3b6b" },
+  husk: { body: "#a98a86" },
+  hand: { body: "#b99c92", dark: "#6d4a4c" },
 };
 
 // Particles --------------------------------------------------------------------------------------
@@ -311,8 +314,24 @@ export function createRenderer(canvas) {
         circle(24, 3.5, 2.4, c.eye);
         break;
       }
+      case "hand":
+        for (let i = 0; i < 5; i += 1) {
+          const an = (i - 2) * 0.5;
+          ctx.strokeStyle = c.dark;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(an) * 5, Math.sin(an) * 5);
+          ctx.lineTo(Math.cos(an) * 9 + Math.sin(phase + i), Math.sin(an) * 9);
+          ctx.stroke();
+        }
+        ellipse(-2, 0, 5, 4.5, body);
+        ellipse(-6, 0, 2.5, 3, "#6a1b24");
+        circle(-1, 0, 1.4, "#ffdf5d");
+        break;
       default:
-        circle(0, 0, a.r, body);
+        if (ALIENS[a.kind].boss) drawBoss(ctx, a, time);
+        else circle(0, 0, a.r, body);
     }
     ctx.restore();
   }
@@ -733,6 +752,7 @@ export function createRenderer(canvas) {
     for (const item of game.pickups) drawPickup(item, time);
     for (const b of game.barrels) drawBarrel(b);
     for (const n of game.nests) drawNest(n, time);
+    drawWarnings(ctx, game, time);
     for (const a of game.aliens) if (!ALIENS[a.kind].boss) drawAlien(a, time);
     const boss = game.boss;
     if (boss) drawAlien(boss, time);

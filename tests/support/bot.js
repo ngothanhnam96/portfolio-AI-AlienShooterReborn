@@ -61,13 +61,21 @@ export function createBot(game) {
     }
 
     const best = [...WEAPON_ORDER].reverse().find((id) => id !== "flamer" && game.loadout.owned.includes(id) && game.loadout.ammo[id] > 0);
+    // Read the telegraph on the deck and get off it, as a person would.
+    const warn = game.boss?.warn;
+    const inRing = warn && Math.hypot(p.x - warn.x, p.y - warn.y) < warn.r + 20;
+    if (inRing) {
+      const d = Math.hypot(p.x - warn.x, p.y - warn.y) || 1;
+      move = { x: (p.x - warn.x) / d, y: (p.y - warn.y) / d };
+    }
+
     const swarm = game.aliens.filter((a) => Math.hypot(a.x - p.x, a.y - p.y) < 90).length;
     return {
       move,
       aim,
       fire: Boolean(aimAt),
       grenade: swarm >= 6 && frame % 30 === 0,
-      dash: (threat && threatD < 30) || stuck > 1 ? frame % 20 === 0 : false,
+      dash: (threat && threatD < 30) || stuck > 1 ? frame % 20 === 0 : Boolean(inRing && warn.k > 0.6),
       weapon: best ?? "pistol",
       cycle: 0,
     };

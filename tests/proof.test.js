@@ -1,7 +1,7 @@
 /**
  * The proofs:
- * 1. A simple scripted bot (no dodging skill to speak of) plays the campaign for real: missions
- *    1–4 without invincibility, buying gear with the credits it earns between missions.
+ * 1. A simple scripted bot (it only steps off telegraphed rings) plays the campaign for real: all
+ *    missions but the last without invincibility, buying gear with the credits it earns.
  * 2. The finale is winnable: the bot, keeping its campaign gear, beats the queen (invincible, so
  *    the test measures the damage a human must avoid rather than the bot's poor dodging).
  * 3. Every mission can be finished with nothing but the starting pistol.
@@ -9,7 +9,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Game } from "../src/core/game.js";
-import { MISSIONS } from "../src/core/missions.js";
+import { MISSIONS, missionMap } from "../src/core/missions.js";
 import { buy, createLoadout } from "../src/core/armory.js";
 import { playMission } from "./support/bot.js";
 
@@ -30,7 +30,7 @@ function shop(loadout) {
   }
 }
 
-test("the campaign: the bot clears missions 1–4 for real and the queen falls in the finale", () => {
+test("the campaign: the bot clears every mission before the finale for real, then the queen falls", () => {
   let loadout = createLoadout();
   const log = [];
   MISSIONS.forEach((mission, index) => {

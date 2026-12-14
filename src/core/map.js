@@ -6,13 +6,13 @@ import { TILE } from "./constants.js";
  * Legend
  *   #  wall          .  floor        @  player start   E  exit (opens when every nest is gone)
  *   N  alien nest    Q  queen        B  explosive barrel
- *   One boss a map: Q, or any other letter of BOSS_CHARS.
+ *   One boss a map: Q queen, H husk.
  *   c  crawler       s  spitter      b  brute          x  exploder
  *   h  medkit        a  ammo crate   $  credits        g  grenades
  * Everything except "#" (and spaces, which are void) is floor.
  */
 export const ALIEN_CHARS = { c: "crawler", s: "spitter", b: "brute", x: "exploder" };
-export const BOSS_CHARS = { Q: "queen" };
+export const BOSS_CHARS = { Q: "queen", H: "husk" };
 export const PICKUP_CHARS = { h: "medkit", a: "ammo", $: "credits", g: "grenades" };
 
 export class GameMap {
