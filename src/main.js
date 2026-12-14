@@ -175,6 +175,9 @@ function handleEvents(events) {
       case "fuse":
         sfx.empty();
         break;
+      case "drone-shoot":
+        if (throttled("drone", 0.12)) sfx.drone();
+        break;
       case "boss-wake":
         sfx.roar();
         renderer.shake(0.3);
@@ -393,7 +396,7 @@ function armoryScreen(nextIndex) {
     <p class="eyebrow">Kho vũ khí</p>
     <h2>Trang bị cho nhiệm vụ</h2>
     <p class="credits-big">${loadout.credits}¢</p>
-    <p>${owned} · Lựu đạn ${loadout.grenades} · Máu ${100 + 25 * loadout.armor}</p>
+    <p>${owned} · Lựu đạn ${loadout.grenades} · Máu ${100 + 25 * loadout.armor} · Drone ${loadout.drone ? `cấp ${loadout.drone}` : "chưa có"}</p>
     <div class="shop">${rows}</div>
     <div class="buttons">
       ${nextIndex !== undefined && nextIndex < MISSIONS.length ? `<button class="btn primary" data-brief="${nextIndex}">Tiếp: ${MISSIONS[nextIndex].name} ${icon("arrow")}</button>` : ""}

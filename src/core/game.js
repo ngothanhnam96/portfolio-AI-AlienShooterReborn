@@ -11,6 +11,7 @@ import { ALIENS, NEST, createAlien, createNest, updateAlien } from "./aliens.js"
 import { GRENADE, WEAPONS, WEAPON_ORDER, fireWeapon } from "./weapons.js";
 import { MISSIONS } from "./missions.js";
 import { cloneLoadout, damageMul, maxHp } from "./armory.js";
+import { createDrones, updateDrones } from "./drone.js";
 
 export const PLAYER = { r: 9, speed: 128, muzzle: 15 };
 export const DASH = { time: 0.2, speed: 390, cooldown: 1.1 };
@@ -59,6 +60,7 @@ export class Game {
     this.nests = this.map.nests.map((n) => createNest(n.x, n.y));
     this.barrels = this.map.barrels.map((b) => ({ x: b.x, y: b.y, r: BARREL.r, hp: BARREL.hp }));
     this.pickups = this.map.pickups.map((p) => ({ x: p.x, y: p.y, kind: p.kind }));
+    this.drones = createDrones(this.loadout.drone, this.player);
     this.shots = [];
     this.spits = [];
     this.grenades = [];
@@ -128,6 +130,7 @@ export class Game {
     this.flow.update(Math.floor(p.x / TILE), Math.floor(p.y / TILE));
     for (const alien of [...this.aliens]) if (alien.hp > 0) updateAlien(this, alien, dt);
     this.updateNests(dt);
+    updateDrones(this, dt);
     this.updateShots(dt);
     this.updateSpits(dt);
     this.updateGrenades(dt);
@@ -414,7 +417,7 @@ export class Game {
       if (alien.hp <= 0 || alien.untouchable || s.hit.has(alien.id)) continue;
       if ((alien.x - s.x) ** 2 + (alien.y - s.y) ** 2 > (alien.r + s.r) ** 2) continue;
       s.hit.add(alien.id);
-      this.stats.hits += 1;
+      if (!s.support) this.stats.hits += 1;
       const speed = Math.hypot(s.vx, s.vy) || 1;
       this.emit({ type: "hit", x: s.x, y: s.y, kind: alien.kind, weapon: s.weapon });
       if (s.splash) {
@@ -429,7 +432,7 @@ export class Game {
       if ((nest.x - s.x) ** 2 + (nest.y - s.y) ** 2 > (nest.r + s.r) ** 2) continue;
       if (s.hit.has(nest.id)) continue;
       s.hit.add(nest.id);
-      this.stats.hits += 1;
+      if (!s.support) this.stats.hits += 1;
       this.emit({ type: "hit", x: s.x, y: s.y, kind: "nest", weapon: s.weapon });
       if (s.splash) {
         this.explode(s.x, s.y, s.splash.radius, s.splash.damage + s.damage, { kind: "rocket" });

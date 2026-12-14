@@ -108,6 +108,9 @@ export const sfx = {
         noise(0.06, { gain: 0.15 });
     }
   },
+  drone() {
+    tone(1700, 0.04, { type: "square", gain: 0.018, slide: 0.5 });
+  },
   hit() {
     noise(0.05, { gain: 0.08, freq: 900, q: 1.2 });
   },

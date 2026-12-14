@@ -405,6 +405,39 @@ export function createRenderer(canvas) {
     ctx.restore();
   }
 
+  /** A four-rotor escort, floating: its shadow sits well below it. */
+  function drawDrone(d, time) {
+    ctx.save();
+    ctx.translate(d.x, d.y);
+    ctx.fillStyle = "rgba(0,0,0,0.3)";
+    ctx.beginPath();
+    ctx.ellipse(3, 9, 6, 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.translate(0, Math.sin(time * 5 + d.slot * 3) * 1.5 - 3);
+    ctx.rotate(d.angle);
+    for (const [x, y] of [[-5, -5], [5, -5], [-5, 5], [5, 5]]) {
+      ctx.strokeStyle = "#566570";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      ellipse(x, y, 3.2, 3.2, "rgba(180,240,255,0.25)");
+      const blade = time * 40 + x;
+      ctx.strokeStyle = "rgba(220,250,255,0.8)";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(x - Math.cos(blade) * 3, y - Math.sin(blade) * 3);
+      ctx.lineTo(x + Math.cos(blade) * 3, y + Math.sin(blade) * 3);
+      ctx.stroke();
+    }
+    circle(0, 0, 3.8, "#cdd8df");
+    ctx.fillStyle = "#2a3540";
+    ctx.fillRect(1, -1, 6, 2);
+    circle(1, 0, 1.6, "#59f0b0");
+    ctx.restore();
+  }
+
   function drawPickup(item, time) {
     const bob = Math.sin(time * 4 + item.x) * 1.2;
     const x = item.x;
@@ -482,8 +515,17 @@ export function createRenderer(canvas) {
 
   function drawShots(game, time) {
     for (const s of game.shots) {
-      const w = WEAPONS[s.weapon];
       const a = Math.atan2(s.vy, s.vx);
+      if (s.weapon === "drone") {
+        ctx.strokeStyle = "#8ffcd0";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(s.x - Math.cos(a) * 7, s.y - Math.sin(a) * 7);
+        ctx.lineTo(s.x, s.y);
+        ctx.stroke();
+        continue;
+      }
+      const w = WEAPONS[s.weapon];
       if (w.flame) {
         const t = 1 - s.life / s.maxLife;
         const r = 3 + t * 9;
@@ -577,6 +619,7 @@ export function createRenderer(canvas) {
       lctx.fill();
     };
     hole(px, py, 70, 0.95);
+    for (const d of game.drones) hole(d.x - cam.x, d.y - cam.y, 26, 0.6);
     const big = game.boss;
     if (big?.awake && !big.untouchable) hole(big.x - cam.x, big.y - cam.y, big.r * 3, 0.7);
     if (p.alive) {
@@ -767,6 +810,7 @@ export function createRenderer(canvas) {
     const boss = game.boss;
     if (boss) drawAlien(boss, time);
     drawPlayer(game, time);
+    for (const d of game.drones) drawDrone(d, time);
     drawShots(game, time);
     drawParticles(particles);
     ctx.restore();

@@ -5,6 +5,7 @@ import { GRENADE, WEAPONS, WEAPON_ORDER } from "./weapons.js";
 export const BASE_HP = 100;
 export const UPGRADES = {
   armor: { name: "Giáp composite", icon: "🛡️", perLevel: 25, prices: [250, 400, 600], text: (n) => `+${n} máu tối đa` },
+  drone: { name: "Drone hộ vệ", icon: "🛸", perLevel: 1, prices: [350, 500, 800], text: () => "Tự bắn quái gần nhất · cấp 2 bắn nhanh hơn · cấp 3 thêm chiếc thứ hai" },
   power: { name: "Đạn xuyên giáp", icon: "💥", perLevel: 0.15, prices: [300, 500, 800], text: (n) => `+${Math.round(n * 100)}% sát thương` },
 };
 
@@ -16,6 +17,7 @@ export function createLoadout() {
     grenades: 3,
     armor: 0,
     power: 0,
+    drone: 0,
     unlocked: 1, // missions available
   };
 }
@@ -46,6 +48,7 @@ export function restoreLoadout(saved) {
     grenades: int(saved.grenades, 0, GRENADE.max, fresh.grenades),
     armor: int(saved.armor, 0, UPGRADES.armor.prices.length, 0),
     power: int(saved.power, 0, UPGRADES.power.prices.length, 0),
+    drone: int(saved.drone, 0, UPGRADES.drone.prices.length, 0),
     unlocked: int(saved.unlocked, 1, 99, 1),
   };
 }
