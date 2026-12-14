@@ -3,6 +3,7 @@
  * queen, then the exit; shoot the nearest visible alien, else the target; switch to the best gun
  * with ammo; dash when something is close; throw a grenade when swarmed.
  */
+import { ALIENS } from "../../src/core/aliens.js";
 import { TILE, DT } from "../../src/core/constants.js";
 import { FlowField } from "../../src/core/flowfield.js";
 import { lineOfSight } from "../../src/core/map.js";
@@ -16,9 +17,9 @@ export function createBot(game) {
 
   function target() {
     const p = game.player;
-    const queen = game.queen;
+    const boss = game.boss;
     const goals = [...game.nests];
-    if (!goals.length && queen) goals.push(queen);
+    if (!goals.length && boss) goals.push(boss);
     if (!goals.length) return game.map.exit;
     goals.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
     return goals[0];
@@ -36,7 +37,7 @@ export function createBot(game) {
     let threat = null;
     let threatD = Infinity;
     for (const a of game.aliens) {
-      if (!a.awake && a.kind !== "queen") continue;
+      if ((!a.awake && !ALIENS[a.kind].boss) || a.untouchable) continue;
       const d = Math.hypot(a.x - p.x, a.y - p.y);
       if (d < 260 && d < threatD && lineOfSight(game.map, p.x, p.y, a.x, a.y)) {
         threat = a;

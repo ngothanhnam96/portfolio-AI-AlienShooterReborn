@@ -6,11 +6,13 @@ import { TILE } from "./constants.js";
  * Legend
  *   #  wall          .  floor        @  player start   E  exit (opens when every nest is gone)
  *   N  alien nest    Q  queen        B  explosive barrel
+ *   One boss a map: Q, or any other letter of BOSS_CHARS.
  *   c  crawler       s  spitter      b  brute          x  exploder
  *   h  medkit        a  ammo crate   $  credits        g  grenades
  * Everything except "#" (and spaces, which are void) is floor.
  */
 export const ALIEN_CHARS = { c: "crawler", s: "spitter", b: "brute", x: "exploder" };
+export const BOSS_CHARS = { Q: "queen" };
 export const PICKUP_CHARS = { h: "medkit", a: "ammo", $: "credits", g: "grenades" };
 
 export class GameMap {
@@ -26,7 +28,7 @@ export class GameMap {
     this.aliens = [];
     this.pickups = [];
     this.barrels = [];
-    this.queen = null;
+    this.boss = null;
     for (let ty = 0; ty < this.h; ty += 1) {
       for (let tx = 0; tx < this.w; tx += 1) {
         const ch = this.rows[ty][tx];
@@ -35,7 +37,7 @@ export class GameMap {
         else if (ch === "@") this.start = at;
         else if (ch === "E") this.exit = at;
         else if (ch === "N") this.nests.push(at);
-        else if (ch === "Q") this.queen = at;
+        else if (BOSS_CHARS[ch]) this.boss = { ...at, kind: BOSS_CHARS[ch] };
         else if (ch === "B") this.barrels.push(at);
         else if (ALIEN_CHARS[ch]) this.aliens.push({ ...at, kind: ALIEN_CHARS[ch] });
         else if (PICKUP_CHARS[ch]) this.pickups.push({ ...at, kind: PICKUP_CHARS[ch] });
@@ -44,6 +46,10 @@ export class GameMap {
     }
     if (!this.start) throw new Error("Map has no start (@)");
     if (!this.exit) throw new Error("Map has no exit (E)");
+  }
+
+  get queen() {
+    return this.boss?.kind === "queen" ? this.boss : null;
   }
 
   get pixelW() {

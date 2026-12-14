@@ -55,7 +55,7 @@ export class Game {
       weapon: "pistol", fireCd: 0, dashT: 0, dashCd: 0, kx: 0, ky: 0, hurt: 0, moving: false,
     };
     this.aliens = this.map.aliens.map((a) => createAlien(a.kind, a.x, a.y));
-    if (this.map.queen) this.aliens.push(createAlien("queen", this.map.queen.x, this.map.queen.y, { awake: false }));
+    if (this.map.boss) this.aliens.push(createAlien(this.map.boss.kind, this.map.boss.x, this.map.boss.y));
     this.nests = this.map.nests.map((n) => createNest(n.x, n.y));
     this.barrels = this.map.barrels.map((b) => ({ x: b.x, y: b.y, r: BARREL.r, hp: BARREL.hp }));
     this.pickups = this.map.pickups.map((p) => ({ x: p.x, y: p.y, kind: p.kind }));
@@ -77,8 +77,12 @@ export class Game {
     return out;
   }
 
+  get boss() {
+    return this.aliens.find((a) => ALIENS[a.kind].boss && a.hp > 0) ?? null;
+  }
+
   get queen() {
-    return this.aliens.find((a) => a.kind === "queen" && a.hp > 0) ?? null;
+    return this.boss?.kind === "queen" ? this.boss : null;
   }
 
   get nestsLeft() {
@@ -292,7 +296,7 @@ export class Game {
   }
 
   damageAlien(alien, damage, { kx = 0, ky = 0 } = {}) {
-    if (alien.hp <= 0) return;
+    if (alien.hp <= 0 || alien.untouchable) return;
     alien.hp -= damage;
     alien.hurt = 0.1;
     alien.awake = true;
@@ -315,7 +319,7 @@ export class Game {
       this.explode(alien.x, alien.y, b.radius, b.damage, { hurtsPlayer: true, kind: "acid" });
     }
     if (type.boss) {
-      this.emit({ type: "queen-death", x: alien.x, y: alien.y });
+      this.emit({ type: "boss-death", kind: alien.kind, x: alien.x, y: alien.y });
       for (const a of this.aliens) if (a !== alien && a.hp > 0) this.killAlien(a, { silent: true });
       this.updateExitLock();
       return;
@@ -340,8 +344,7 @@ export class Game {
   }
 
   updateExitLock() {
-    const queenAlive = this.aliens.some((a) => a.kind === "queen" && a.hp > 0);
-    if (!this.exitOpen && this.nests.length === 0 && !queenAlive) {
+    if (!this.exitOpen && this.nests.length === 0 && !this.boss) {
       this.exitOpen = true;
       this.emit({ type: "exit-open", x: this.map.exit.x, y: this.map.exit.y });
     }
@@ -408,7 +411,7 @@ export class Game {
   /** Returns false when the shot is used up. */
   shotHits(s) {
     for (const alien of this.aliens) {
-      if (alien.hp <= 0 || s.hit.has(alien.id)) continue;
+      if (alien.hp <= 0 || alien.untouchable || s.hit.has(alien.id)) continue;
       if ((alien.x - s.x) ** 2 + (alien.y - s.y) ** 2 > (alien.r + s.r) ** 2) continue;
       s.hit.add(alien.id);
       this.stats.hits += 1;

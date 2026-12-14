@@ -623,7 +623,7 @@ export function createRenderer(canvas) {
     ctx.globalAlpha = 1;
     ctx.fillStyle = "#ff4d8d";
     for (const n of game.nests) ctx.fillRect(x0 + n.x * k - 1.5, y0 + n.y * k - 1.5, 3, 3);
-    const q = game.queen;
+    const q = game.boss;
     if (q) ctx.fillRect(x0 + q.x * k - 2.5, y0 + q.y * k - 2.5, 5, 5);
     ctx.fillStyle = game.exitOpen ? "#59f08a" : "#ff4d5e";
     ctx.fillRect(x0 + game.map.exit.x * k - 2, y0 + game.map.exit.y * k - 2, 4, 4);
@@ -733,9 +733,9 @@ export function createRenderer(canvas) {
     for (const item of game.pickups) drawPickup(item, time);
     for (const b of game.barrels) drawBarrel(b);
     for (const n of game.nests) drawNest(n, time);
-    for (const a of game.aliens) if (a.kind !== "queen") drawAlien(a, time);
-    const q = game.queen;
-    if (q) drawAlien(q, time);
+    for (const a of game.aliens) if (!ALIENS[a.kind].boss) drawAlien(a, time);
+    const boss = game.boss;
+    if (boss) drawAlien(boss, time);
     drawPlayer(game, time);
     drawShots(game, time);
     drawParticles(particles);
@@ -763,8 +763,8 @@ export function createRenderer(canvas) {
       chain = { n: now - chain.at < 1.2 ? chain.n + 1 : 1, at: now };
       if (chain.n >= 3 && call?.size !== 30) call = { text: `×${chain.n} LIÊN HOÀN`, color: chain.n >= 8 ? "#ff7a9c" : "#ffd23f", size: 17, y: 46, t: 0, life: 1.1 };
     },
-    queenFall(x, y) {
-      call = { text: "NỮ HOÀNG GỤC NGÃ", color: "#ffd23f", size: 30, y: 70, t: 0, life: 2.6 };
+    bossFall(x, y, words) {
+      call = { text: words, color: "#ffd23f", size: 30, y: 70, t: 0, life: 2.6 };
       if (calm()) return;
       slowUntil = performance.now() + 1600;
       waves.push({ x, y, rays: true, color: "#ff5ab4", t: 0, life: 2.2 }, { x, y, r: 220, color: "#ffd23f", t: 0, life: 0.9 });

@@ -5,7 +5,7 @@
 
 import { DT } from "./core/constants.js";
 import { Game, missionBonus } from "./core/game.js";
-import { MISSIONS } from "./core/missions.js";
+import { MISSIONS, missionMap } from "./core/missions.js";
 import { WEAPONS } from "./core/weapons.js";
 import { ALIENS } from "./core/aliens.js";
 import { buy, createLoadout, offers, restoreLoadout } from "./core/armory.js";
@@ -27,7 +27,7 @@ const els = {
   hpFill: $("hp-fill"), hpText: $("hp-text"), hpBlock: document.querySelector(".hud-block.hp"),
   weaponDot: $("weapon-dot"), weaponName: $("weapon-name"), weaponAmmo: $("weapon-ammo"),
   grenades: $("grenades"), credits: $("credits"), objective: $("objective"),
-  boss: $("boss"), bossFill: $("boss-fill"), touch: $("touch"),
+  boss: $("boss"), bossName: $("boss-name"), bossFill: $("boss-fill"), touch: $("touch"),
 };
 
 /** Saved between sessions: progress and gear. JSON drops Infinity, restoreLoadout puts it back. */
@@ -158,7 +158,7 @@ function handleEvents(events) {
         break;
       case "exit-open":
         sfx.exitOpen();
-        toast(game.mission.id === "hive" ? "Nữ Hoàng đã chết · đến cửa thoát hiểm" : "Cửa thoát hiểm đã mở · đến điểm sơ tán");
+        toast(game.map.boss ? `${ALIENS[game.map.boss.kind].name} đã chết · đến cửa thoát hiểm` : "Cửa thoát hiểm đã mở · đến điểm sơ tán");
         break;
       case "brute-roar":
         sfx.roar();
@@ -182,11 +182,11 @@ function handleEvents(events) {
         break;
       case "boss-hit":
         break;
-      case "queen-death":
+      case "boss-death":
         sfx.explode(true);
         renderer.shake(0.8);
         post.flash("#ffffff", 450, 0.6);
-        renderer.queenFall(e.x, e.y);
+        renderer.bossFall(e.x, e.y, ALIENS[e.kind].fallen);
         for (let i = 0; i < 6; i += 1) setTimeout(() => particles.explosion(e.x + (Math.random() - 0.5) * 60, e.y + (Math.random() - 0.5) * 60, 50), i * 160);
         break;
       case "pickup":
@@ -204,7 +204,7 @@ function handleEvents(events) {
         toast(`Hết đạn ${WEAPONS[e.weapon].short}`);
         break;
       case "mission-start":
-        playMusic(game.queen ? "boss" : "mission");
+        playMusic(game.boss ? "boss" : "mission");
         post.set({ haze: HAZE[game.mission.theme] ?? null, tint: TINT[game.mission.theme] ?? null });
         break;
       case "mission-clear":
@@ -233,15 +233,16 @@ function updateHud() {
   els.weaponAmmo.textContent = Number.isFinite(ammo) ? ammo : "∞";
   els.grenades.textContent = game.loadout.grenades;
   els.credits.textContent = game.loadout.credits;
-  const q = game.queen;
+  const q = game.boss;
   els.objective.classList.toggle("open", game.exitOpen);
   els.objective.textContent = game.exitOpen
     ? "Đến cửa thoát hiểm (xanh trên bản đồ)"
     : game.nests.length
       ? `Phá tổ ngoại tinh: còn ${game.nests.length}`
-      : q ? "Hạ Nữ Hoàng Tổ" : "";
+      : q ? `Hạ ${ALIENS[q.kind].name}` : "";
   const showBoss = q && q.awake;
   els.boss.hidden = !showBoss;
+  if (showBoss) els.bossName.textContent = ALIENS[q.kind].name;
   if (showBoss) els.bossFill.style.transform = `scaleX(${Math.max(0, q.hp / q.maxHp)})`;
 }
 
@@ -255,7 +256,7 @@ function toast(text, ms = 1800) {
 }
 
 function banner(mission, index) {
-  els.banner.innerHTML = `<small>Nhiệm vụ ${index + 1}/${MISSIONS.length}</small><strong>${mission.name}</strong><span>Phá ${game.nests.length} tổ${game.queen ? " · hạ Nữ Hoàng" : ""} · đến cửa thoát hiểm</span>`;
+  els.banner.innerHTML = `<small>Nhiệm vụ ${index + 1}/${MISSIONS.length}</small><strong>${mission.name}</strong><span>Phá ${game.nests.length} tổ${game.boss ? ` · hạ ${ALIENS[game.boss.kind].name}` : ""} · đến cửa thoát hiểm</span>`;
   els.banner.hidden = false;
   els.banner.style.animation = "none";
   void els.banner.offsetWidth;
@@ -322,6 +323,8 @@ function helpScreen() {
     <div class="buttons"><button class="btn primary" data-title>Quay lại</button></div>`);
 }
 
+const missionBoss = (index) => missionMap(index).boss?.kind ?? null;
+
 function briefScreen(index) {
   const m = MISSIONS[index];
   const kinds = Object.keys(m.mix).map((k) => ALIENS[k].name).join(", ");
@@ -329,7 +332,7 @@ function briefScreen(index) {
     <p class="eyebrow">Nhiệm vụ ${index + 1}/${MISSIONS.length}</p>
     <h2>${m.name}</h2>
     <p class="lead">${m.brief}</p>
-    <p class="muted">Tổ đẻ: ${kinds}${m.id === "hive" ? " · Trùm: Nữ Hoàng Tổ" : ""}</p>
+    <p class="muted">Tổ đẻ: ${kinds}${missionBoss(index) ? ` · Trùm: ${ALIENS[missionBoss(index)].name}` : ""}</p>
     <p class="tip">${icon("bulb")} <span>${m.tip}</span></p>
     <div class="buttons">
       <button class="btn primary" data-start="${index}">${icon("zap")} Xuất kích</button>
