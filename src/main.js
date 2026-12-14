@@ -74,7 +74,7 @@ function throttled(name, gap) {
 
 // Events → sound, particles, decals -------------------------------------------------------------------
 
-const GORE = { crawler: "#5d8a2a", spitter: "#9be03a", brute: "#6b5c8a", exploder: "#c6e04a", queen: "#a84bd0", husk: "#8a3a46", hand: "#8a3a46", nest: "#7a3f7a" };
+const GORE = { crawler: "#5d8a2a", spitter: "#9be03a", brute: "#6b5c8a", exploder: "#c6e04a", queen: "#a84bd0", husk: "#8a3a46", maw: "#a82f3a", eye: "#c23a6a", hand: "#8a3a46", nest: "#7a3f7a" };
 
 function handleEvents(events) {
   for (const e of events) {
@@ -184,7 +184,21 @@ function handleEvents(events) {
         sfx.roar();
         break;
       case "boss-hands":
+      case "boss-brood":
         sfx.hatch();
+        break;
+      case "boss-spit":
+        sfx.spit();
+        break;
+      case "boss-dive":
+      case "boss-blink":
+        sfx.dash();
+        break;
+      case "boss-beam":
+        sfx.alarm();
+        break;
+      case "boss-jump":
+        particles.burst(e.x, e.y, "#d65cff", 16, 120, { life: 0.4 });
         break;
       case "boss-quake":
         sfx.thud();

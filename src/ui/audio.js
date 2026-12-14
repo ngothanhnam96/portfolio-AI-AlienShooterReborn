@@ -112,7 +112,7 @@ export const sfx = {
     noise(0.05, { gain: 0.08, freq: 900, q: 1.2 });
   },
   alienDeath(kind) {
-    const base = { crawler: 520, spitter: 380, brute: 140, exploder: 300, queen: 80, husk: 90, hand: 640 }[kind] ?? 400;
+    const base = { crawler: 520, spitter: 380, brute: 140, exploder: 300, queen: 80, husk: 90, maw: 70, eye: 240, hand: 640 }[kind] ?? 400;
     tone(base, 0.18, { type: "sawtooth", gain: 0.05, slide: 0.35 });
     noise(0.12, { gain: 0.08, freq: 600, q: 0.8 });
   },

@@ -4,7 +4,7 @@ import { lineOfSight } from "./map.js";
 import { bite, chaseDir, dist, walk } from "./steering.js";
 import { BOSSES, updateBoss } from "./bosses.js";
 
-export { HUSK, QUEEN } from "./bosses.js";
+export { EYE, HUSK, MAW, QUEEN } from "./bosses.js";
 
 /**
  * speed px/s, r radius, bite: contact damage (per `biteRate` seconds), credits on death,

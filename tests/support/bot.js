@@ -51,7 +51,7 @@ export function createBot(game) {
 
     // Back away from close threats while shooting, otherwise follow the route.
     let move = step;
-    if (threat && threatD < 60) move = { x: -(threat.x - p.x) / threatD, y: -(threat.y - p.y) / threatD };
+    if (threat && threatD < (threat.kind === "maw" ? 130 : 60)) move = { x: -(threat.x - p.x) / threatD, y: -(threat.y - p.y) / threatD };
     else if (seesGoal && goalD < 90 && !threat) move = { x: 0, y: 0 };
 
     // Unstick: if barely moved for a second, dash along the route.
@@ -67,6 +67,19 @@ export function createBot(game) {
     if (inRing) {
       const d = Math.hypot(p.x - warn.x, p.y - warn.y) || 1;
       move = { x: (p.x - warn.x) / d, y: (p.y - warn.y) / d };
+    }
+
+    // Sidestep acid that is on its way in.
+    const spit = game.spits.find((s) => {
+      const dx = p.x - s.x;
+      const dy = p.y - s.y;
+      const d = Math.hypot(dx, dy);
+      return d < 90 && (dx * s.vx + dy * s.vy) / (d * Math.hypot(s.vx, s.vy)) > 0.9;
+    });
+    if (spit && !inRing) {
+      const side = (p.x - spit.x) * spit.vy - (p.y - spit.y) * spit.vx > 0 ? 1 : -1;
+      const v = Math.hypot(spit.vx, spit.vy);
+      move = { x: (side * spit.vy) / v, y: (-side * spit.vx) / v };
     }
 
     const swarm = game.aliens.filter((a) => Math.hypot(a.x - p.x, a.y - p.y) < 90).length;

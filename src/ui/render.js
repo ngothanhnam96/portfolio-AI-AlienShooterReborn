@@ -7,7 +7,7 @@ import { TILE, VIEW_W, VIEW_H } from "../core/constants.js";
 import { ALIENS } from "../core/aliens.js";
 import { WEAPONS } from "../core/weapons.js";
 import { paintStation } from "./station.js";
-import { drawBoss, drawWarnings } from "./bossart.js";
+import { drawBeams, drawBoss, drawWarnings } from "./bossart.js";
 
 export const THEMES = {
   cargo: { floor: "#2c3440", floor2: "#323b48", line: "#3c4756", wall: "#56606e", wallTop: "#7a8696", wallFront: "#363d48", accent: "#f2b134" },
@@ -24,6 +24,8 @@ const ALIEN_COLORS = {
   exploder: { body: "#a8b83a", dark: "#6c7820", light: "#eaff7a", eye: "#ffffff" },
   queen: { body: "#4b2a5c", dark: "#2a1535", light: "#9a5cc0", eye: "#ff3b6b" },
   husk: { body: "#a98a86" },
+  maw: { body: "#a8454a" },
+  eye: { body: "#eadfce" },
   hand: { body: "#b99c92", dark: "#6d4a4c" },
 };
 
@@ -215,7 +217,7 @@ export function createRenderer(canvas) {
     // Shadow
     ctx.fillStyle = "rgba(0,0,0,0.35)";
     ctx.beginPath();
-    ctx.ellipse(2, 3, a.r * 1.1, a.r * 0.8, 0, 0, Math.PI * 2);
+    if (!a.untouchable) ctx.ellipse(2, 3, a.r * 1.1, a.r * 0.8, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.rotate(a.angle);
     const phase = time * (a.kind === "crawler" ? 22 : 12) + a.id;
@@ -573,6 +575,8 @@ export function createRenderer(canvas) {
       lctx.fill();
     };
     hole(px, py, 70, 0.95);
+    const big = game.boss;
+    if (big?.awake && !big.untouchable) hole(big.x - cam.x, big.y - cam.y, big.r * 3, 0.7);
     if (p.alive) {
       const len = 260;
       const half = 0.42;
@@ -596,6 +600,10 @@ export function createRenderer(canvas) {
     for (const q of particles.items) if (q.light) hole(q.x - cam.x, q.y - cam.y, q.light * (1 - q.age / q.life), 1);
     ctx.drawImage(light, 0, 0);
     drawGlows(game, time, flashes);
+    ctx.save();
+    ctx.translate(-cam.x, -cam.y);
+    drawBeams(ctx, game, time);
+    ctx.restore();
   }
 
   const onScreen = (o) => o.x > cam.x - 60 && o.y > cam.y - 60 && o.x < cam.x + VIEW_W + 60 && o.y < cam.y + VIEW_H + 60;
