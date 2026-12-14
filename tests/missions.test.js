@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { MISSIONS, missionMap } from "../src/core/missions.js";
 import { FlowField } from "../src/core/flowfield.js";
 import { ALIENS } from "../src/core/aliens.js";
+import { SPEAKERS, STORY } from "../src/core/story.js";
 
 test("every mission has a unique id and a valid nest mix", () => {
   assert.equal(new Set(MISSIONS.map((m) => m.id)).size, MISSIONS.length);
@@ -33,4 +34,12 @@ MISSIONS.forEach((mission, index) => {
 
 test("only the last mission has the queen", () => {
   MISSIONS.forEach((m, i) => assert.equal(Boolean(missionMap(i).queen), i === MISSIONS.length - 1, m.id));
+});
+
+test("every mission has its radio exchange and what is found after it", () => {
+  assert.deepEqual(Object.keys(STORY).sort(), MISSIONS.map((m) => m.id).sort());
+  for (const { radio, after } of Object.values(STORY)) {
+    assert.ok(radio.length >= 2 && after.length > 20);
+    for (const [who, line] of radio) assert.ok(SPEAKERS[who] && line.length > 10, `${who}: ${line}`);
+  }
 });

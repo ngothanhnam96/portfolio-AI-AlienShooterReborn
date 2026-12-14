@@ -7,6 +7,7 @@ import { TILE, VIEW_W, VIEW_H } from "../core/constants.js";
 import { ALIENS } from "../core/aliens.js";
 import { WEAPONS } from "../core/weapons.js";
 import { paintStation } from "./station.js";
+import { paintCreep } from "./creep.js";
 import { drawBeams, drawBoss, drawWarnings } from "./bossart.js";
 
 export const THEMES = {
@@ -124,6 +125,7 @@ export function createRenderer(canvas) {
     mapLayer.height = map.pixelH;
     const m = mapLayer.getContext("2d");
     lamps = paintStation(m, map, theme, game.mission.theme);
+    paintCreep(m, map, [...map.nests.map((n) => ({ x: n.x, y: n.y, reach: 78 })), ...(map.boss ? [{ x: map.boss.x, y: map.boss.y, reach: 130 }] : [])]);
     decals = document.createElement("canvas");
     decals.width = map.pixelW;
     decals.height = map.pixelH;

@@ -172,3 +172,13 @@ body.touch-ui canvas { cursor: default; }
 @keyframes stamp { from { opacity: 0; transform: scale(1.8) rotate(-8deg); } to { transform: rotate(-3deg); } }
 @media (max-height: 560px) { .scene { width: 220px; } }
 @media (prefers-reduced-motion: reduce) { .stats.rise .stat, .medals span { animation: none; } }
+
+/* Radio traffic before a mission, and what is found after it. */
+.radio { display: grid; gap: 8px; margin: 14px 0; text-align: left; }
+.radio p { margin: 0; padding: 8px 12px; border-left: 2px solid var(--accent); background: rgba(255, 255, 255, 0.04); color: #d5e0e8; }
+.radio b { display: block; font-size: 12px; font-weight: 600; color: var(--accent); }
+.radio .who-vu { border-color: #d65cff; }
+.radio .who-vu b { color: #d99bff; }
+.radio .who-you { border-color: var(--warn); }
+.radio .who-you b { color: var(--warn); }
+.found { max-width: 46ch; margin: 10px auto; color: #b8c8d4; font-style: italic; }

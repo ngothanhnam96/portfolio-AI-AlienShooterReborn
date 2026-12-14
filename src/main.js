@@ -8,6 +8,7 @@ import { Game, missionBonus } from "./core/game.js";
 import { MISSIONS, missionMap } from "./core/missions.js";
 import { WEAPONS } from "./core/weapons.js";
 import { ALIENS } from "./core/aliens.js";
+import { SPEAKERS, STORY } from "./core/story.js";
 import { buy, createLoadout, offers, restoreLoadout } from "./core/armory.js";
 import { createInput } from "./ui/input.js";
 import { icon } from "./ui/icons.js";
@@ -368,6 +369,7 @@ function briefScreen(index) {
     <p class="eyebrow">Nhiệm vụ ${index + 1}/${MISSIONS.length}</p>
     <h2>${m.name}</h2>
     <p class="lead">${m.brief}</p>
+    <div class="radio">${STORY[m.id].radio.map(([who, line]) => `<p class="who-${who}"><b>${SPEAKERS[who]}</b>${line}</p>`).join("")}</div>
     <p class="muted">Tổ đẻ: ${kinds}${missionBoss(index) ? ` · Trùm: ${ALIENS[missionBoss(index)].name}` : ""}</p>
     <p class="tip">${icon("bulb")} <span>${m.tip}</span></p>
     <div class="buttons">
@@ -426,6 +428,7 @@ function clearedScreen() {
     <p class="eyebrow">${last ? "Chiến dịch hoàn thành" : "Nhiệm vụ hoàn thành"}</p>
     <h2>${last ? "Trạm Kepler-9 đã được giải phóng" : game.mission.name}</h2>
     ${last ? '<p class="lead">Nữ Hoàng Tổ đã gục ngã. Bạn là người duy nhất sống sót trở về.</p>' : ""}
+    <p class="found">${STORY[game.mission.id].after}</p>
     <div class="stats rise">
       <div class="stat" style="--i:0"><b>${fmtTime(s.time)}</b><span>Thời gian</span></div>
       <div class="stat" style="--i:1"><b data-count="${s.kills}">${s.kills}</b><span>Hạ gục</span></div>
