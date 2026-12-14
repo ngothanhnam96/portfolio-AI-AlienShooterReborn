@@ -22,3 +22,8 @@
 | T-16 | Endless survival mode with a leaderboard | — | ⏭ |
 | T-17 | Doors and keycards | — | ⏭ |
 | T-18 | Difficulty settings | — | ⏭ |
+| T-19 | A boss system; Kẻ Khâu Xác, Sâu Nuốt Sàn, Thiên Nhãn and their missions | FR-8 | ✅ |
+| T-20 | Story: radio logs, finds, growth on the deck | — | ✅ |
+| T-21 | Escort drone | FR-10 | ✅ |
+| T-22 | Thiết Ngưu, the drivable mech | — | ✅ |
+| T-23 | Playtesting the new bosses by hand (tuned with the bot so far) | — | ⏭ |

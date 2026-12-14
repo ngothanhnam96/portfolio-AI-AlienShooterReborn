@@ -57,6 +57,28 @@ don't hurt the player; barrels and exploders do (at half strength).
 | Nest | 280 | — | hatches every ~2.6 s within 360 px, up to 5 alive | 100 |
 | Nữ Hoàng Tổ | 2600 | 42 | spray (3 volleys of 9) → brood (5) → spray → charge; below half: +1 volley, +4 shots, +3 brood, faster | 600 |
 
+## Bosses
+
+`src/core/bosses.js`; one a map (`Q H M O` in the ASCII). Telegraphs are written on the boss
+(`warn` ring, `beams`) by the simulation and drawn from there, so the picture is what hits.
+Below half health each gets faster or gains a second threat.
+
+| Boss | HP | Cycle | Window |
+|------|----|-------|--------|
+| Kẻ Khâu Xác | 1500 | slam (1 s ring) → crawling hands → lunge | after the slam |
+| Sâu Nuốt Sàn | 1800 | acid volleys → dive, travel, ring 0.8 s, burst | only while surfaced |
+| Thiên Nhãn | 2100 | beam (0.9 s aim, 1.7 s sweep) → blink → spitters | while it charges the beam |
+| Nữ Hoàng Tổ | 2600 | spray → brood → spray → charge | between attacks |
+
+## Support
+
+- **Drone** (`drone.js`): armoury levels 350 / 500 / 800. Shoots the nearest *awake* alien it
+  can see within 190 px, else a woken nest. Its shots ignore the damage upgrade and do not
+  count toward accuracy.
+- **Thiết Ngưu** (`mech.js`): parked on the map (`V`). While aboard, hits go to its 350-point
+  hull, cannons are unlimited, contact deals 70 damage a second, speed is 96. Rolling leaves it
+  where it stands; a wreck throws the pilot clear.
+
 ## Economy
 
 Credits from kills, nests, pickups (40) and a clear bonus of 150 + 50 × mission index.

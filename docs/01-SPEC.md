@@ -24,6 +24,8 @@ Dying fails the mission: retry it with the gear you had when you set out.
 | FR-6  | Nests sleep until the player is near, then hatch aliens from the mission's mix on a timer, up to a cap. |
 | FR-7  | Objective: destroy every nest (and the queen in the last mission) to open the exit; reach the exit to clear the mission. |
 | FR-8  | The Hive Queen: acid fan, brood of crawlers and exploders, charge; faster and wider below half health; a boss health bar. |
+| FR-8a | Three more bosses (stitched crew, burrowing worm, great eye), each telegraphed, each with its own mission; a story told before and after missions. |
+| FR-8b | Support: an escort drone from the armoury and a drivable mech in the boss arenas. |
 | FR-9  | Pickups: medkits (only used when hurt), ammo crates, credits, grenades; aliens sometimes drop ammo or medkits. |
 | FR-10 | Credits from kills, nests, pickups and a clear bonus; armoury: guns (with ammo), ammo refills, grenades, armour and damage upgrades with limits. |
 | FR-11 | HUD: health, weapon and ammo, grenades, credits, objective; minimap with nests and exit; result screen with time, kills, accuracy, damage taken and credits. |
