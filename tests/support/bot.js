@@ -88,7 +88,7 @@ export function createBot(game) {
       aim,
       fire: Boolean(aimAt),
       grenade: swarm >= 6 && frame % 30 === 0,
-      dash: (threat && threatD < 30) || stuck > 1 ? frame % 20 === 0 : Boolean(inRing && warn.k > 0.6),
+      dash: game.riding ? false : (threat && threatD < 30) || stuck > 1 ? frame % 20 === 0 : Boolean(inRing && warn.k > 0.6),
       weapon: best ?? "pistol",
       cycle: 0,
     };

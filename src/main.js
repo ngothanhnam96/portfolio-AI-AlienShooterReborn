@@ -175,6 +175,29 @@ function handleEvents(events) {
       case "fuse":
         sfx.empty();
         break;
+      case "mech-shoot":
+        if (throttled("mech", 0.07)) sfx.shoot("smg");
+        flashes.push({ x: e.x, y: e.y, r: 44, life: 0.05 });
+        break;
+      case "mech-enter":
+        sfx.switchWeapon();
+        sfx.thud();
+        toast("Đã vào Thiết Ngưu · Space để ra");
+        break;
+      case "mech-exit":
+        sfx.dash();
+        break;
+      case "mech-hit":
+        if (throttled("mech-hit", 0.12)) sfx.hit();
+        particles.burst(e.x, e.y, "#ffd166", 5, 90, { life: 0.25, size: 1.5 });
+        break;
+      case "mech-destroyed":
+        sfx.explode(true);
+        particles.explosion(e.x, e.y, 60);
+        renderer.scorch(e.x, e.y, 40);
+        renderer.shake(0.45);
+        toast("Thiết Ngưu đã vỡ");
+        break;
       case "drone-shoot":
         if (throttled("drone", 0.12)) sfx.drone();
         break;
@@ -262,11 +285,12 @@ function updateHud() {
   els.hpFill.style.transform = `scaleX(${Math.max(0, ratio)})`;
   els.hpText.textContent = Math.ceil(p.hp);
   els.hpBlock.classList.toggle("low", ratio < 0.3 && p.alive);
-  els.weaponDot.style.background = w.color;
-  els.weaponDot.style.color = w.color;
-  els.weaponName.textContent = w.name;
+  const mech = game.riding;
+  els.weaponDot.style.background = mech ? "#ffb020" : w.color;
+  els.weaponDot.style.color = mech ? "#ffb020" : w.color;
+  els.weaponName.textContent = mech ? "Thiết Ngưu · giáp" : w.name;
   const ammo = game.loadout.ammo[p.weapon];
-  els.weaponAmmo.textContent = Number.isFinite(ammo) ? ammo : "∞";
+  els.weaponAmmo.textContent = mech ? Math.ceil(mech.hp) : Number.isFinite(ammo) ? ammo : "∞";
   els.grenades.textContent = game.loadout.grenades;
   els.credits.textContent = game.loadout.credits;
   const q = game.boss;
@@ -354,6 +378,7 @@ function helpScreen() {
       <dt>Space / Shift</dt><dd>Lăn né (bất tử trong lúc lăn)</dd>
       <dt>Chuột phải / G</dt><dd>Ném lựu đạn</dd>
       <dt>1–6 · Q/E · con lăn</dt><dd>Đổi vũ khí</dd>
+      <dt>Thiết Ngưu</dt><dd>Đi vào để lái: pháo đôi vô hạn đạn, giẫm đạp quái · lăn né để ra</dd>
       <dt>P / Esc</dt><dd>Tạm dừng · M âm thanh · N nhạc</dd>
       <dt>Cảm ứng</dt><dd>Nửa trái: cần di chuyển · nửa phải: cần ngắm (tự bắn) · nút lựu đạn, lăn né và đổi súng</dd>
       <dt>Tay cầm</dt><dd>Cần trái di chuyển · cần phải ngắm &amp; bắn · RT bắn · LT lựu đạn · A lăn · Y/X đổi súng</dd>

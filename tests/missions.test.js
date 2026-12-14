@@ -23,7 +23,7 @@ MISSIONS.forEach((mission, index) => {
     assert.ok(map.nests.length >= 2);
     const f = new FlowField(map);
     f.update(map.start.tx, map.start.ty);
-    const things = [map.exit, ...map.nests, ...map.pickups, ...map.aliens, ...map.barrels, ...(map.queen ? [map.queen] : [])];
+    const things = [map.exit, ...map.nests, ...map.pickups, ...map.aliens, ...map.barrels, ...map.mechs, ...(map.queen ? [map.queen] : [])];
     for (const t of things) assert.ok(Number.isFinite(f.dist[map.index(t.tx, t.ty)]), `unreachable at ${t.tx},${t.ty}`);
     // No nest right next to the start, and no alien within 6 tiles of it.
     for (const n of map.nests) assert.ok(f.dist[map.index(n.tx, n.ty)] >= 10, `nest at ${n.tx},${n.ty} too close`);

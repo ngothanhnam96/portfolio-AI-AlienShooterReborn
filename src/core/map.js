@@ -6,6 +6,7 @@ import { TILE } from "./constants.js";
  * Legend
  *   #  wall          .  floor        @  player start   E  exit (opens when every nest is gone)
  *   N  alien nest    Q  queen        B  explosive barrel
+ *   V  parked mech
  *   One boss a map: Q queen, H husk, M maw, O eye.
  *   c  crawler       s  spitter      b  brute          x  exploder
  *   h  medkit        a  ammo crate   $  credits        g  grenades
@@ -29,6 +30,7 @@ export class GameMap {
     this.pickups = [];
     this.barrels = [];
     this.boss = null;
+    this.mechs = [];
     for (let ty = 0; ty < this.h; ty += 1) {
       for (let tx = 0; tx < this.w; tx += 1) {
         const ch = this.rows[ty][tx];
@@ -39,6 +41,7 @@ export class GameMap {
         else if (ch === "N") this.nests.push(at);
         else if (BOSS_CHARS[ch]) this.boss = { ...at, kind: BOSS_CHARS[ch] };
         else if (ch === "B") this.barrels.push(at);
+        else if (ch === "V") this.mechs.push(at);
         else if (ALIEN_CHARS[ch]) this.aliens.push({ ...at, kind: ALIEN_CHARS[ch] });
         else if (PICKUP_CHARS[ch]) this.pickups.push({ ...at, kind: PICKUP_CHARS[ch] });
         else if (ch !== ".") throw new Error(`Unknown map character "${ch}" at ${tx},${ty}`);

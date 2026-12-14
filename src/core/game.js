@@ -12,6 +12,7 @@ import { GRENADE, WEAPONS, WEAPON_ORDER, fireWeapon } from "./weapons.js";
 import { MISSIONS } from "./missions.js";
 import { cloneLoadout, damageMul, maxHp } from "./armory.js";
 import { createDrones, updateDrones } from "./drone.js";
+import { MECH, createMech, fireMech, hitMech, leaveMech, trample, tryBoard } from "./mech.js";
 
 export const PLAYER = { r: 9, speed: 128, muzzle: 15 };
 export const DASH = { time: 0.2, speed: 390, cooldown: 1.1 };
@@ -61,6 +62,9 @@ export class Game {
     this.barrels = this.map.barrels.map((b) => ({ x: b.x, y: b.y, r: BARREL.r, hp: BARREL.hp }));
     this.pickups = this.map.pickups.map((p) => ({ x: p.x, y: p.y, kind: p.kind }));
     this.drones = createDrones(this.loadout.drone, this.player);
+    this.mechs = this.map.mechs.map(createMech);
+    this.riding = null;
+    this.soldierRadius = PLAYER.r;
     this.shots = [];
     this.spits = [];
     this.grenades = [];
@@ -151,6 +155,7 @@ export class Game {
     p.dashCd = Math.max(0, p.dashCd - dt);
     p.hurt = Math.max(0, p.hurt - dt);
 
+    const mech = this.riding;
     // Weapon choice
     if (input.weapon && this.loadout.owned.includes(input.weapon) && this.hasAmmo(input.weapon)) this.switchTo(input.weapon);
     if (input.cycle) {
@@ -167,15 +172,17 @@ export class Game {
       mx /= len;
       my /= len;
     }
-    if (input.dash && !this.prev.dash && p.dashCd <= 0) {
+    if (mech && input.dash && !this.prev.dash) leaveMech(this, len > 0.1 ? Math.atan2(my, mx) : p.angle + Math.PI);
+    else if (!mech && input.dash && !this.prev.dash && p.dashCd <= 0) {
       const dir = len > 0.1 ? Math.atan2(my, mx) : p.angle;
       p.dashT = DASH.time;
       p.dashCd = DASH.cooldown;
       p.dashAngle = dir;
       this.emit({ type: "dash", x: p.x, y: p.y });
     }
-    let vx = mx * PLAYER.speed;
-    let vy = my * PLAYER.speed;
+    const speed = this.riding ? MECH.speed : PLAYER.speed;
+    let vx = mx * speed;
+    let vy = my * speed;
     if (p.dashT > 0) {
       p.dashT -= dt;
       vx = Math.cos(p.dashAngle) * DASH.speed;
@@ -188,8 +195,17 @@ export class Game {
     p.moving = len > 0.1;
     moveCircle(this.map, p, vx * dt, vy * dt);
 
+    tryBoard(this);
+    if (this.riding) {
+      this.riding.angle = p.angle;
+      trample(this, dt);
+    }
+
     // Shooting
-    if (input.fire && p.fireCd <= 0 && p.dashT <= 0) this.fire();
+    if (input.fire && p.fireCd <= 0 && p.dashT <= 0) {
+      if (this.riding) fireMech(this);
+      else this.fire();
+    }
 
     // Grenade
     if (input.grenade && !this.prev.grenade && this.loadout.grenades > 0 && p.dashT <= 0) {
@@ -231,6 +247,11 @@ export class Game {
   hurtPlayer(damage, source, { knock = 120, angle = null } = {}) {
     const p = this.player;
     if (!p.alive || this.state !== "playing" || p.dashT > 0) return false;
+    if (this.riding) {
+      // The hull is heavy: it barely moves.
+      if (!this.invincible) hitMech(this, damage);
+      return true;
+    }
     this.stats.damageTaken += damage;
     const a = angle ?? Math.atan2(p.y - source.y, p.x - source.x);
     p.kx += Math.cos(a) * knock;

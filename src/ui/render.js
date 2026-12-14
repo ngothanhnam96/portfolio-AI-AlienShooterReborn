@@ -405,6 +405,65 @@ export function createRenderer(canvas) {
     ctx.restore();
   }
 
+  /** The loader walker: two legs, a yellow hull, a cannon on each side. */
+  function drawMech(game, mech, time) {
+    const riding = game.riding === mech;
+    const p = game.player;
+    const x = riding ? p.x : mech.x;
+    const y = riding ? p.y : mech.y;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    ctx.beginPath();
+    ctx.ellipse(3, 5, 19, 15, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (!riding) {
+      // A beckoning ring while it waits for a pilot.
+      ctx.strokeStyle = `rgba(255,190,50,${0.45 + 0.35 * Math.sin(time * 4)})`;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 5]);
+      ctx.lineDashOffset = -time * 14;
+      ctx.beginPath();
+      ctx.arc(0, 0, 24, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.rotate(riding ? p.angle : mech.angle);
+    const stride = riding && p.moving ? Math.sin(time * 11) * 5 : 0;
+    ctx.fillStyle = "#30363d";
+    ctx.fillRect(-9 + stride, -17, 15, 7);
+    ctx.fillRect(-9 - stride, 10, 15, 7);
+    for (const s of [-1, 1]) {
+      ctx.fillStyle = "#4a525b";
+      ctx.fillRect(-2, s * 8 - 3, 20, 6);
+      ctx.fillStyle = "#1b1f24";
+      ctx.fillRect(16, s * 8 - 2, 5, 4);
+    }
+    ellipse(-2, 0, 13, 12, "#c98a12");
+    ellipse(-1, -1, 10, 9, "#f2b134");
+    ctx.strokeStyle = "#2a2118";
+    ctx.lineWidth = 1.6;
+    for (let k = 0; k < 3; k += 1) {
+      ctx.beginPath();
+      ctx.moveTo(-12 + k * 3, -6);
+      ctx.lineTo(-9 + k * 3, 6);
+      ctx.stroke();
+    }
+    ellipse(5, 0, 5, 6, "#163039");
+    if (riding) {
+      circle(4, 0, 3.4, p.hurt > 0 ? "#ffffff" : "#4a5a52");
+      ellipse(6, 0, 1.2, 2.4, "#9ef0ff");
+    } else {
+      ellipse(6, -2, 1.5, 2.5, "rgba(158,240,255,0.5)");
+    }
+    ctx.restore();
+    // Hull strength
+    ctx.fillStyle = "rgba(0,0,0,0.6)";
+    ctx.fillRect(x - 17, y + 21, 34, 4);
+    ctx.fillStyle = mech.hp / mech.maxHp > 0.35 ? "#ffb020" : "#ff4d5e";
+    ctx.fillRect(x - 16, y + 22, 32 * (mech.hp / mech.maxHp), 2);
+  }
+
   /** A four-rotor escort, floating: its shadow sits well below it. */
   function drawDrone(d, time) {
     ctx.save();
@@ -516,6 +575,16 @@ export function createRenderer(canvas) {
   function drawShots(game, time) {
     for (const s of game.shots) {
       const a = Math.atan2(s.vy, s.vx);
+      if (s.weapon === "mech") {
+        ctx.strokeStyle = "#ffb020";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(s.x - Math.cos(a) * 9, s.y - Math.sin(a) * 9);
+        ctx.lineTo(s.x, s.y);
+        ctx.stroke();
+        circle(s.x, s.y, 1.5, "#fff6d0");
+        continue;
+      }
       if (s.weapon === "drone") {
         ctx.strokeStyle = "#8ffcd0";
         ctx.lineWidth = 1.6;
@@ -619,6 +688,7 @@ export function createRenderer(canvas) {
       lctx.fill();
     };
     hole(px, py, 70, 0.95);
+    for (const m of game.mechs) hole(m.x - cam.x, m.y - cam.y, 40, 0.6);
     for (const d of game.drones) hole(d.x - cam.x, d.y - cam.y, 26, 0.6);
     const big = game.boss;
     if (big?.awake && !big.untouchable) hole(big.x - cam.x, big.y - cam.y, big.r * 3, 0.7);
@@ -809,7 +879,8 @@ export function createRenderer(canvas) {
     for (const a of game.aliens) if (!ALIENS[a.kind].boss) drawAlien(a, time);
     const boss = game.boss;
     if (boss) drawAlien(boss, time);
-    drawPlayer(game, time);
+    for (const m of game.mechs) drawMech(game, m, time);
+    if (!game.riding) drawPlayer(game, time);
     for (const d of game.drones) drawDrone(d, time);
     drawShots(game, time);
     drawParticles(particles);
