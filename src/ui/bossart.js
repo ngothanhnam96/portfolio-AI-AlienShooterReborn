@@ -199,7 +199,76 @@ function eye(c, a, time, flash) {
   c.globalAlpha = 1;
 }
 
-const ART = { husk, maw, eye };
+/**
+ * Nữ Hoàng Tổ: a bone-crowned brood mother. Pale plates and a rim light keep her readable on the
+ * purple floor; the sac swells before she broods, the jaws glow before the spray, and below half
+ * health her plates crack open and glow.
+ */
+function queen(c, a, time, flash) {
+  const angry = a.hp < a.maxHp / 2;
+  const spray = a.state === "spray";
+  const brood = a.state === "brood";
+  const charge = a.state === "charge";
+  const beat = 0.5 + 0.5 * Math.sin(time * (angry ? 7 : 4));
+  const lean = charge ? 0.1 : 0;
+  c.fillStyle = "rgba(0,0,0,0.38)";
+  c.beginPath(); c.ellipse(-2, 3, 44, 34, 0, 0, TAU); c.fill();
+  c.rotate(lean);
+  // Eight jointed legs with a pale rim so they read against the floor.
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  for (let i = 0; i < 8; i += 1) {
+    const side = i % 2 ? 1 : -1;
+    const row = Math.floor(i / 2);
+    const sw = Math.sin(time * (charge ? 14 : 5) + i * 1.3) * 5;
+    const bx = 8 - row * 10, kx = bx + 8 + row * 2 + sw, ky = side * (24 + row * 3), fx = bx + 14 - row * 8 + sw * 1.5, fy = side * (40 + row * 4);
+    for (const [w, col] of [[6, "#2b0f16"], [3.2, "#c9a27a"]]) {
+      c.strokeStyle = col; c.lineWidth = w;
+      c.beginPath(); c.moveTo(bx, side * 8); c.lineTo(kx, ky); c.lineTo(fx, fy); c.stroke();
+    }
+    disc(c, kx, ky, 2.4, "#fff0d0");
+  }
+  // Abdomen and the glowing brood sac.
+  const sac = brood ? 1 + 0.18 * beat : 1;
+  oval(c, -24, 0, 25 * sac, 19 * sac, flash ? "#ffffff" : "#2b0f16");
+  oval(c, -24, 0, 22 * sac, 16 * sac, flash ? "#ffffff" : "#8a2a3a");
+  for (let i = 0; i < 4; i += 1) {
+    c.strokeStyle = "rgba(40,10,14,0.7)"; c.lineWidth = 1.4;
+    c.beginPath(); c.arc(-24 + i * 4 - 8, 0, 16 - i * 1.5, -1.2, 1.2); c.stroke();
+  }
+  oval(c, -27, 0, 11 * sac, 8.5 * sac, `rgba(255,${Math.round(80 + 80 * beat)},150,${brood ? 0.95 : 0.6})`);
+  oval(c, -29, -2, 4, 2.6, "rgba(255,230,245,0.7)");
+  c.strokeStyle = "rgba(255,235,200,0.6)"; c.lineWidth = 1.2;
+  c.beginPath(); c.ellipse(-24, 0, 24 * sac, 18 * sac, 0, 0, TAU); c.stroke();
+  // Thorax: pale plates over dark flesh.
+  oval(c, 4, 0, 18, 16, "#2b0f16");
+  oval(c, 4, 0, 15, 13, flash ? "#ffffff" : "#d9c3a0");
+  for (const s of [-1, 1]) oval(c, 5, s * 7, 9, 4.5, "#f3e6cc", s * 0.3);
+  c.strokeStyle = "#2b0f16"; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(-6, 0); c.lineTo(15, 0); c.stroke();
+  if (angry) {
+    c.strokeStyle = `rgba(255,${Math.round(110 + 100 * beat)},60,0.95)`; c.lineWidth = 1.6;
+    for (const [x0, y0, x1, y1] of [[-4, -10, 6, -3], [8, 11, 0, 3], [12, -5, 4, 2]]) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
+  }
+  // Head, mandibles and a crown of bone spikes.
+  const jaw = spray ? 5 : 2 + Math.max(0, Math.sin(time * 3)) * 2;
+  oval(c, 21, 0, 11, 10, "#2b0f16");
+  oval(c, 21, 0, 8.5, 7.5, flash ? "#ffffff" : "#c9ac86");
+  c.fillStyle = "#e8dcc0"; c.strokeStyle = "#2b0f16"; c.lineWidth = 1;
+  for (const s of [-1, 1]) {
+    c.beginPath(); c.moveTo(27, s * 3); c.lineTo(42, s * (8 + jaw)); c.lineTo(31, s * 0.5); c.closePath(); c.fill(); c.stroke();
+  }
+  for (let i = -2; i <= 2; i += 1) {
+    const len = 13 - Math.abs(i) * 2.5;
+    c.beginPath(); c.moveTo(15, i * 3.4 - 1.6); c.lineTo(15 - len, i * 6.5); c.lineTo(15, i * 3.4 + 1.6); c.closePath(); c.fill(); c.stroke();
+  }
+  if (spray) disc(c, 33, 0, 4 + 3 * beat, "rgba(150,255,60,0.9)");
+  const eye = angry ? `rgba(255,${Math.round(60 + 80 * beat)},60,1)` : "#ffb02e";
+  for (const [x, y, r] of [[25, -3.8, 2.4], [25, 3.8, 2.4], [20, -6.2, 1.5], [20, 6.2, 1.5]]) { disc(c, x, y, r + 1.2, "rgba(255,180,40,0.35)"); disc(c, x, y, r, eye); }
+  c.rotate(-lean);
+}
+
+const ART = { queen, husk, maw, eye };
 
 export function drawBoss(c, a, time) {
   ART[a.kind]?.(c, a, time, a.hurt > 0);

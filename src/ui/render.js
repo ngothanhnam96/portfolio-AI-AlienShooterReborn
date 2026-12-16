@@ -291,33 +291,6 @@ export function createRenderer(canvas) {
         }
         break;
       }
-      case "queen": {
-        legs(5, 34, 1.8, phase * 0.6, c.dark, 3.2);
-        ellipse(-22, 0, 22, 17, flash ? "#fff" : c.dark);
-        ellipse(-22, 0, 16, 12, body);
-        for (let i = 0; i < 4; i += 1) circle(-30 + i * 6, 0, 2.4, `rgba(255,90,140,${0.5 + 0.4 * Math.sin(time * 4 + i)})`);
-        ellipse(4, 0, 16, 14, body);
-        ellipse(4, 0, 11, 9, flash ? "#fff" : c.light);
-        ellipse(20, 0, 10, 9, c.dark);
-        ctx.fillStyle = c.dark;
-        for (let i = -2; i <= 2; i += 1) {
-          ctx.beginPath();
-          ctx.moveTo(14, i * 4);
-          ctx.lineTo(4, i * 7 + (i > 0 ? 4 : -4));
-          ctx.lineTo(16, i * 4 + 1);
-          ctx.fill();
-        }
-        for (const s of [-1, 1]) {
-          ctx.beginPath();
-          ctx.moveTo(26, s * 4);
-          ctx.lineTo(38, s * 9);
-          ctx.lineTo(29, s * 1);
-          ctx.fill();
-        }
-        circle(24, -3.5, 2.4, c.eye);
-        circle(24, 3.5, 2.4, c.eye);
-        break;
-      }
       case "hand":
         for (let i = 0; i < 5; i += 1) {
           const an = (i - 2) * 0.5;

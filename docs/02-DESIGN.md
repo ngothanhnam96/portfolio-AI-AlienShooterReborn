@@ -70,6 +70,8 @@ Below half health each gets faster or gains a second threat.
 | Thiên Nhãn | 2100 | beam (0.9 s aim, 1.7 s sweep) → blink → spitters | while it charges the beam |
 | Nữ Hoàng Tổ | 2600 | spray → brood → spray → charge | between attacks |
 
+The queen is drawn in `src/ui/bossart.js` like the other bosses: ivory plates over crimson flesh and a bone crown, so she stands out against the purple hive. The sac swells before a brood, the jaws glow before a spray, the plates glow orange below half health and she leans into a charge.
+
 ## Support
 
 - **Drone** (`drone.js`): armoury levels 350 / 500 / 800. Shoots the nearest *awake* alien it
