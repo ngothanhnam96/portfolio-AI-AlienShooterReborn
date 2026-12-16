@@ -1,4 +1,18 @@
-# 👾 Hive Breach — Phá Tổ Ngoại Tinh
+<p align="center">
+  <img src="docs/banner.svg" alt="Hive Breach" width="100%">
+</p>
+
+<p align="center">
+  <b>A top-down twin-stick shooter in a station overrun by aliens. Eight missions, four bosses, drones and mechs.</b>
+</p>
+
+<p align="center">
+  <img alt="dependencies" src="https://img.shields.io/badge/dependencies-0-3f9a2f?style=flat-square"> <img alt="tests" src="https://img.shields.io/badge/tests-71%20passing-3f9a2f?style=flat-square"> <img alt="missions" src="https://img.shields.io/badge/missions-8%20%2B%204%20bosses-d83a2a?style=flat-square"> <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-ES%20modules-f6c445?style=flat-square">
+</p>
+
+<p align="center">
+  <img src="docs/screens/boss-eye.png" alt="Fighting the giant eye boss, Thiên Nhãn" width="88%">
+</p>
 
 An original top-down twin-stick shooter for the browser. Research station Kepler-9 has gone
 silent and its corridors are crawling with aliens. Fight through eight missions, destroy every
@@ -7,6 +21,19 @@ nest, take down four bosses, find out what happened to the crew, and get out ali
 Zero dependencies, no build step, no image or sound files: the station, the soldier, every alien
 and the lighting are drawn in code on a canvas, and the sound and music are synthesised with
 WebAudio.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screens/title.png" alt="Mission select"><br><b>Mission select</b><br><sub>Eight missions, a weapons shop and a briefing for each.</sub></td>
+    <td width="50%"><img src="docs/screens/play.png" alt="Into the corridors"><br><b>Into the corridors</b><br><sub>Dark corridors, a flashlight cone and your drones.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screens/boss-maw.png" alt="Sâu Nuốt Sàn"><br><b>Sâu Nuốt Sàn</b><br><sub>A floor-swallowing maw worm, with creep spreading from it.</sub></td>
+    <td width="50%"><img src="docs/screens/boss-eye.png" alt="Thiên Nhãn"><br><b>Thiên Nhãn</b><br><sub>A giant eye with a sweeping laser.</sub></td>
+  </tr>
+</table>
 
 ## Features
 

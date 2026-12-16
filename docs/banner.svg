@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-label="Hive Breach">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06130c"/><stop offset="1" stop-color="#10301f"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5dff9a" stop-opacity=".35"/><stop offset="1" stop-color="#5dff9a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="360" fill="url(#bg)"/>
+  <ellipse cx="600" cy="160" rx="520" ry="170" fill="url(#glow)"/>
+  <path d="M0 280 L120 230 L230 270 L380 205 L520 262 L650 215 L800 268 L940 220 L1070 262 L1200 232 V360 H0Z" fill="#0a1d14" opacity=".85"/>
+  <path d="M0 318 H1200 V360 H0Z" fill="#0a1d14"/>
+  <g transform="translate(170 150)"><circle r="42" fill="#e9ffe4" stroke="#0a2a14" stroke-width="4"/><circle r="26" fill="#ff4d6d"/><ellipse rx="5" ry="22" fill="#2a0610"/><g stroke="#9ff0b0" stroke-width="5" stroke-linecap="round" fill="none"><path d="M-40 -20 q-30 -20 -46 -50"/><path d="M40 -20 q30 -20 46 -50"/><path d="M-44 10 q-40 4 -60 -16"/><path d="M44 10 q40 4 60 -16"/><path d="M-30 36 q-26 30 -50 34"/><path d="M30 36 q26 30 50 34"/></g></g>
+  <g transform="translate(1030 150) scale(-1 1)"><circle r="42" fill="#e9ffe4" stroke="#0a2a14" stroke-width="4"/><circle r="26" fill="#ff4d6d"/><ellipse rx="5" ry="22" fill="#2a0610"/><g stroke="#9ff0b0" stroke-width="5" stroke-linecap="round" fill="none"><path d="M-40 -20 q-30 -20 -46 -50"/><path d="M40 -20 q30 -20 46 -50"/><path d="M-44 10 q-40 4 -60 -16"/><path d="M44 10 q40 4 60 -16"/><path d="M-30 36 q-26 30 -50 34"/><path d="M30 36 q26 30 50 34"/></g></g>
+  <g font-family="'Baloo 2','Nunito','Segoe UI',ui-rounded,system-ui,sans-serif" font-weight="800" text-anchor="middle">
+    <text x="600" y="182" font-size="96" fill="#000" opacity=".35" transform="translate(0 5)">Hive Breach</text>
+    <text x="600" y="182" font-size="96" fill="#e8fff0" stroke="#000" stroke-opacity=".5" stroke-width="3" paint-order="stroke">Hive Breach</text>
+    <text x="600" y="238" font-size="30" fill="#5dff9a" font-weight="700" stroke="#000" stroke-opacity=".45" stroke-width="2" paint-order="stroke">Phá Tổ Ngoại Tinh</text>
+  </g>
+</svg>
